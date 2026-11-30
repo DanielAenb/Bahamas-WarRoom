@@ -304,3 +304,40 @@
   .donations-simple { padding: 10px; }
   .simple-panel { padding: 16px 12px; }
 }
+/* Prevent mobile overflow in the stacked weekly contribution list. */
+.donations-simple,
+.donations-simple .app-container,
+.donations-simple .simple-table-wrap,
+.donations-simple .vista-tabla,
+.donations-simple .vista-tabla tbody,
+.donations-simple .vista-tabla tr,
+.donations-simple .vista-tabla td { min-width: 0; max-width: 100%; }
+.donations-simple .simple-table-wrap { overflow-x: clip; }
+.donations-simple .vista-tabla { table-layout: fixed; }
+.donations-simple .player-info,
+.donations-simple .player-name-wrap { min-width: 0; max-width: 100%; }
+.donations-simple .player-name-wrap strong { overflow-wrap: anywhere; }
+.donations-simple .simple-avatar { flex: 0 0 auto; }
+.donations-simple .simple-remaining { overflow-wrap: anywhere; }
+
+@media (max-width: 768px) {
+  .donations-simple { width: 100%; padding: 12px; }
+  .donations-simple .vista-tabla,
+  .donations-simple .vista-tabla tbody,
+  .donations-simple .vista-tabla tr { display: block; width: 100%; }
+  .donations-simple .vista-tabla tr { padding: 12px; }
+  .donations-simple .vista-tabla td { width: 100%; gap: 12px; }
+  .donations-simple .vista-tabla td:not(:first-child) > :not(::before) { min-width: 0; }
+  .donations-simple .vista-tabla td::before { flex: 0 0 auto; margin-right: 8px; }
+  .donations-simple .progress-wrapper { width: min(60%, 220px); min-width: 0; align-items: stretch; }
+  .donations-simple .stat-text { overflow-wrap: anywhere; text-align: right; }
+  .donations-simple .simple-table-wrap { padding: 0; }
+}
+
+@media (max-width: 380px) {
+  .donations-simple { padding: 8px; }
+  .donations-simple .vista-tabla tr { padding: 10px; }
+  .donations-simple .vista-tabla td { font-size: 14px; }
+  .donations-simple .vista-tabla td::before { font-size: 12px; }
+  .donations-simple .progress-wrapper { width: 54%; }
+}
