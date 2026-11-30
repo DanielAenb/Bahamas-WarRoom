@@ -1,0 +1,33 @@
+
+.bahamas-nav { display:flex; align-items:center; gap:24px; max-width:1300px; margin:0 auto 24px; padding:16px 20px; background:#131316; border:1px solid #292930; border-radius:12px; font-family:Geist,'Segoe UI',sans-serif; }
+.bahamas-nav .bahamas-home { color:#f8fafc; font-size:16px; font-weight:750; letter-spacing:2px; text-decoration:none; }
+.bahamas-links { display:flex; gap:6px; flex-wrap:wrap; }
+.bahamas-links a { color:#a1a8b8; text-decoration:none; font-size:14px; font-weight:600; padding:10px 14px; border-radius:7px; white-space:nowrap; }
+.bahamas-links a:hover { color:white; background:#24242b; }
+.bahamas-links a[aria-current=page] { color:white; background:#2d5bff; }
+.bahamas-nav a:focus-visible { outline:2px solid #92a9ff; outline-offset:4px; }
+.suite-connect { max-width:640px; padding:28px; background:#131316; border:1px solid #292930; border-radius:12px; }
+.suite-connect p { color:#a1a8b8; line-height:1.6; margin:16px 0; }
+.suite-connect label { display:block; margin:20px 0 8px; }
+.suite-connect input { width:100%; padding:12px; border:1px solid #41414a; border-radius:6px; background:#0a0a0c; color:white; margin-bottom:16px; font:inherit; }
+@media(max-width:640px) { .bahamas-nav { padding:16px; gap:14px; flex-direction:column; align-items:flex-start; } .bahamas-links { width:100%; display:grid; grid-template-columns:1fr 1fr; gap:6px; } .bahamas-links a { text-align:center; padding:10px 8px; } }
+
+.header .brand { min-width:0; } .header .credentials-bar { flex-wrap:wrap; } .header .brand h1 { cursor:pointer; } .header .icon-btn svg { width:22px; height:22px; } @media(max-width:640px) { .header { flex-wrap:wrap; gap:16px; } .header .brand h1 { font-size:1rem; } }
+
+.donations-simple { max-width:none; padding:1.5rem; } .header .brand span { color:var(--accent-color); } .header .brand h1 { display:block; } @media(max-width:640px) { .donations-simple { padding:.75rem; } }
+
+body.donations-simple { --accent-color:#f59e0b; } .donations-simple .header .btn-primary { background:#f59e0b; color:#171008; } .donations-simple .header .btn-primary:hover { background:#fbbf24; } body.classroom-page .btn-primary { color:#fff; } body.classroom-page .header .brand span { color:#c084fc; } .classroom-page .app-switcher-btn:hover { border-color:#a855f7; } .donations-simple .app-switcher-btn:hover { border-color:#f59e0b; }
+
+.app-switcher-btn { display:flex; align-items:center; gap:14px; }
+.app-switcher-btn[data-target="warroom"],.app-switcher-btn[data-target="admin"] { --tool-color:#6b8cff; }
+.app-switcher-btn[data-target="classroom"] { --tool-color:#c084fc; }
+.app-switcher-btn[data-target="donations"] { --tool-color:#fbbf24; }
+.app-switcher-btn .tool-icon { display:grid; place-items:center; width:38px; height:38px; border-radius:10px; background:color-mix(in srgb,var(--tool-color) 14%,transparent); color:var(--tool-color); font-size:22px; }
+.app-switcher-btn:hover { border-color:var(--tool-color); }
+.week-timeline { margin-top:18px; }
+.week-labels { display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:14px; margin-bottom:10px; }
+.week-labels span { color:var(--text-secondary); }
+#weekProgress { display:block; width:100%; height:8px; border:0; border-radius:8px; overflow:hidden; background:#282830; accent-color:#f59e0b; }
+#weekProgress::-webkit-progress-bar { background:#282830; }
+#weekProgress::-webkit-progress-value { background:#f59e0b; border-radius:8px; }
+#weekProgress::-moz-progress-bar { background:#f59e0b; }

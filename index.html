@@ -12,8 +12,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Geist:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="suite.css?v=4">
 </head>
 <body>
+
 
   <div id="apiSidebar" class="sidebar" role="dialog" aria-label="Configuraciones" inert>
     <div class="sidebar-header">
@@ -90,7 +92,7 @@
       </div>
 
       <div class="header-message">
-        Kyouya, Madara, vuelvan niños...
+        ¿Tetas o culo?
       </div>
 
       <div class="credentials-bar">
@@ -254,21 +256,7 @@
   </div>
 
     <!-- Overlay de desenfoque -->
-  <div id="appSwitcherOverlay" class="app-switcher-overlay" hidden></div>
-
-  <!-- Menú flotante -->
-  <div id="appSwitcherMenu" class="app-switcher-menu" hidden>
-    <button id="closeSwitcherBtn" class="app-switcher-close" aria-label="Cerrar menú">✖</button>
-    <div class="app-switcher-title">Bahamas</div>
-    <div class="app-switcher-actions">
-      <button class="app-switcher-btn" data-target="warroom">
-        <span>⚔️</span> WarRoom
-      </button>
-      <button class="app-switcher-btn" data-target="classroom">
-        <span>📚</span> ClassRoom
-      </button>
-    </div>
-  </div>
+  
 
   <script src="warera-api.js"></script>
   <script src="warera-utils.js"></script>
@@ -277,6 +265,9 @@
   <script src="warera-press.js"></script>
   <script src="warera-render.js"></script>
   <script src="warera-contracts-hud.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=weekly-1"></script>
+<div id="appSwitcherOverlay" class="app-switcher-overlay" hidden></div>
+<div id="appSwitcherMenu" class="app-switcher-menu" role="dialog" aria-modal="true" aria-label="Herramientas Bahamas" hidden><button id="closeSwitcherBtn" class="app-switcher-close" aria-label="Cerrar menú">✖</button><div class="app-switcher-title">Bahamas</div><div class="app-switcher-actions"><button class="app-switcher-btn" data-target="classroom"><span class="tool-icon" aria-hidden="true">✦</span><span>ClassRoom</span></button><button class="app-switcher-btn" data-target="donations"><span class="tool-icon" aria-hidden="true">◈</span><span>Donation Tracker</span></button><button class="app-switcher-btn" data-target="admin"><span class="tool-icon" aria-hidden="true">⚙</span><span>Administración</span></button></div></div>
+<script src="suite-menu.js?v=2"></script>
 </body>
 </html>

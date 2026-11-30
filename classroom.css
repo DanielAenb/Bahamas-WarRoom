@@ -3,12 +3,12 @@
    ============================================================ */
 
 :root {
-  /* Sobrescribimos el azul de la WarRoom por un naranja */
-  --accent-color: #f97316; 
+  /* Sobrescribimos el azul de la WarRoom por un morado */
+  --accent-color: #a855f7; 
   --border-color: #2a2a30;
 }
 
-/* El header un poco más naranja */
+/* El header un poco morado */
 .brand span { color: var(--accent-color); }
 .btn-secondary:hover { border-color: var(--accent-color); color: var(--accent-color); }
 
@@ -68,7 +68,7 @@
 }
 
 .topic-btn.active {
-  background: rgba(249, 115, 22, 0.1);
+  background: rgba(168, 85, 247, 0.1);
   border-color: var(--accent-color);
   color: var(--accent-color);
   font-weight: 600;
@@ -81,9 +81,9 @@
 .topic-badge {
   margin-left: auto;
   padding: 0.12rem 0.4rem;
-  border: 1px solid rgba(249, 115, 22, 0.4);
+  border: 1px solid rgba(168, 85, 247, 0.4);
   border-radius: 999px;
-  background: rgba(249, 115, 22, 0.15);
+  background: rgba(168, 85, 247, 0.15);
   color: var(--accent-color);
   font-size: 0.56rem;
   font-weight: 700;
@@ -110,7 +110,7 @@
 .viewer-header {
   padding: 1rem 1.5rem;
   border-bottom: 1px solid var(--border-color);
-  background: rgba(249, 115, 22, 0.05);
+  background: rgba(168, 85, 247, 0.05);
 }
 
 .viewer-header h2 {

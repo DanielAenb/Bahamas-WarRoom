@@ -8,16 +8,16 @@
     'modo-war': {
       title: 'Modo War',
       type: 'image',
-      // Enlace RAW de GitHub (reemplaza la rama y el hash si es necesario)
-      src: 'https://raw.githubusercontent.com/DanielAenb/Bahamas-WarRoom/ab5514767704368cc2739ab0ede3995d2fa3ef4b/guias/Guia%20War.png',
+      // Guía incluida en el repositorio.
+      src: 'guias/Guia%20War.png',
       // Fallback: enlace de Imgur (álbum, puede no funcionar como imagen directa)
       fallback: 'https://imgur.com/a/e92kqhP'
     },
     'builds': {
       title: 'Builds',
       type: 'image',
-      // Enlace RAW de GitHub
-      src: 'https://raw.githubusercontent.com/DanielAenb/Bahamas-WarRoom/ab5514767704368cc2739ab0ede3995d2fa3ef4b/guias/Guia%20Builds.png',
+      // Guía incluida en el repositorio.
+      src: 'guias/Guia%20Builds.png',
       // Fallback: enlace de Imgur
       fallback: 'https://imgur.com/a/8aUMcow'
     },
@@ -103,64 +103,5 @@
 
   // Cargar el primer tema por defecto
   loadTopic('modo-war');
-
-  // ==========================================
-  // 3. APP SWITCHER (Menú Flotante)
-  // ==========================================
-  const appSwitcherTrigger = document.getElementById('appSwitcherTrigger');
-  const appSwitcherOverlay = document.getElementById('appSwitcherOverlay');
-  const appSwitcherMenu = document.getElementById('appSwitcherMenu');
-  const closeSwitcherBtn = document.getElementById('closeSwitcherBtn');
-
-  if (appSwitcherTrigger && appSwitcherOverlay && appSwitcherMenu && closeSwitcherBtn) {
-    const openSwitcher = () => {
-      appSwitcherOverlay.hidden = false;
-      appSwitcherMenu.hidden = false;
-      appSwitcherTrigger.setAttribute('aria-expanded', 'true');
-      requestAnimationFrame(() => {
-        appSwitcherOverlay.classList.add('show');
-        appSwitcherMenu.classList.add('show');
-      });
-      closeSwitcherBtn.focus();
-    };
-
-    const closeSwitcher = () => {
-      if (appSwitcherMenu.hidden) return;
-      appSwitcherTrigger.setAttribute('aria-expanded', 'false');
-      appSwitcherOverlay.classList.remove('show');
-      appSwitcherMenu.classList.remove('show');
-      setTimeout(() => {
-        appSwitcherOverlay.hidden = true;
-        appSwitcherMenu.hidden = true;
-      }, 250);
-      appSwitcherTrigger.focus();
-    };
-
-    appSwitcherTrigger.addEventListener('click', openSwitcher);
-    appSwitcherTrigger.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        openSwitcher();
-      }
-    });
-    closeSwitcherBtn.addEventListener('click', closeSwitcher);
-    appSwitcherOverlay.addEventListener('click', closeSwitcher);
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !appSwitcherMenu.hidden) closeSwitcher();
-    });
-
-    document.querySelectorAll('.app-switcher-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const target = btn.dataset.target;
-        
-        if (target === 'warroom') {
-          window.location.href = 'index.html';
-        } else if (target === 'classroom') {
-          closeSwitcher();
-        }
-      });
-    });
-  }
 
 })();

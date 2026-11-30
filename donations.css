@@ -1,0 +1,306 @@
+/* =========================================
+   Donation Tracker — estilos propios
+   ========================================= */
+
+.donations-simple { color: var(--text-primary); padding: 20px; max-width: 1200px; margin: 0 auto; }
+.donations-simple .app-container { gap: 14px; display: flex; flex-direction: column; }
+.donations-simple .header { gap: 16px; flex-wrap: wrap; display: flex; justify-content: space-between; align-items: center; }
+
+.brand span.tracker-accent { color: #f97316; }
+.brand h1 { font-size: 1.25rem; display: flex; align-items: center; gap: 8px; margin: 0; }
+
+/* Botón primario sync (orange) */
+.btn-sync-donations {
+  background: #f97316 !important;
+  color: #fff !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn-sync-donations:hover { background: #ea580c !important; opacity: 1; }
+
+/* Botón de menú */
+.btn-icon {
+  background: transparent;
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  font-size: 1.2rem;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.btn-icon:hover { background: rgba(255,255,255,0.05); }
+
+/* Header actions layout */
+.header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn-secondary {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+}
+.btn-secondary:hover { background: rgba(255,255,255,0.05); }
+
+/* ===== Side Menu ===== */
+.sidebar-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(2px);
+  z-index: 900;
+  display: none;
+}
+.sidebar-overlay.open { display: block; }
+.sidebar {
+  position: fixed; top: 0; left: -320px;
+  width: 300px; height: 100vh;
+  background: var(--bg-secondary);
+  border-right: 1px solid var(--border-color);
+  z-index: 1000;
+  transition: transform 0.3s ease;
+  display: flex; flex-direction: column;
+  box-shadow: 4px 0 20px rgba(0,0,0,0.5);
+}
+.sidebar.open { transform: translateX(320px); }
+.sidebar-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 1.2rem; border-bottom: 1px solid var(--border-color);
+}
+.sidebar-header h2 { font-size: 1.1rem; margin: 0; color: #fb923c; }
+.sidebar-content { padding: 1.2rem; display: flex; flex-direction: column; gap: 10px; }
+.sidebar-content label { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; }
+.sidebar-content p { font-size: 0.75rem; color: var(--text-muted); line-height: 1.5; margin-top: 10px; }
+
+/* ===== Panel Superior (Centrado y Responsivo) ===== */
+.simple-panel { 
+  background: var(--bg-secondary); 
+  border: 1px solid var(--border-color); 
+  border-radius: 8px; 
+  padding: 24px 20px; 
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 20px;
+}
+
+.simple-controls {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.simple-goal {
+  font-size: 0.85rem;
+  color: #a1a8b8;
+  background: rgba(249, 115, 22, 0.1);
+  border: 1px solid rgba(249, 115, 22, 0.25);
+  padding: 8px 16px;
+  border-radius: 20px;
+  display: inline-flex;
+  align-items: center;
+  box-shadow: 0 0 15px rgba(249, 115, 22, 0.1);
+}
+
+.simple-goal strong {
+  color: #fdba74;
+  margin-left: 8px;
+  font-size: 0.95rem;
+}
+
+.simple-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.simple-summary strong {
+  font-size: 1.05rem;
+  color: #e2e8f0;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border-color);
+  padding: 8px 20px;
+  border-radius: 6px;
+}
+
+#dates {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+
+#dates span {
+  font-size: 0.75rem;
+  color: #a1a8b8;
+  background: rgba(0,0,0,0.2);
+  border: 1px solid rgba(255,255,255,0.05);
+  padding: 6px 12px;
+  border-radius: 4px;
+}
+
+/* ===== Tabla y Layout ===== */
+.simple-table-wrap { 
+  width: 100%;
+  border: 1px solid var(--border-color); 
+  border-radius: 8px; 
+  background: var(--bg-secondary); 
+}
+.donations-simple .vista-tabla { width: 100%; border-collapse: collapse; }
+.donations-simple .vista-tabla th, 
+.donations-simple .vista-tabla td { padding: 14px 18px; border-bottom: 1px solid var(--border-color); }
+.donations-simple .vista-tabla th { 
+  text-align: left; font-weight: 600; font-size: 0.8rem; 
+  text-transform: uppercase; letter-spacing: 0.5px;
+  background: rgba(0,0,0,0.2);
+}
+.donations-simple .vista-tabla th span { color: #a1a8b8; font-weight: 400; }
+.donations-simple .vista-tabla tbody tr { cursor: default; transition: background 0.2s; }
+.donations-simple .vista-tabla tbody tr:hover { background: rgba(255,255,255,0.02); }
+
+/* Info del jugador y etiquetas de clan */
+.player-info { display: flex; align-items: center; gap: 12px; }
+.player-name-wrap { display: flex; flex-direction: column; gap: 4px; }
+.simple-avatar { 
+  display: inline-flex; align-items: center; justify-content: center; 
+  width: 36px; height: 36px; border-radius: 50%; 
+  background: #3a2618; color: #fdba74; flex-shrink: 0; overflow: hidden; font-size: 0.9rem; font-weight: bold;
+}
+.simple-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.rank-medal { font-size: 0.9rem; margin-left: 4px; filter: drop-shadow(0 0 4px rgba(249,115,22,0.6)); }
+
+.clan-badge {
+  display: inline-block;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  width: fit-content;
+}
+.clan-badge.uchiha { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.3); }
+.clan-badge.akatsuki { background: rgba(59, 130, 246, 0.15); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.3); }
+
+/* ===== Responsivo: Tabla y Tarjetas ===== */
+@media (max-width: 768px) {
+  .donations-simple .vista-tabla, 
+  .donations-simple .vista-tabla tbody, 
+  .donations-simple .vista-tabla tr, 
+  .donations-simple .vista-tabla td { display: block; width: 100%; }
+  
+  .donations-simple .vista-tabla thead { display: none; }
+  .donations-simple .simple-table-wrap { border: none; background: transparent; }
+  
+  .donations-simple .vista-tabla tr {
+    margin-bottom: 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 1rem;
+    background: var(--bg-secondary);
+  }
+  
+  .donations-simple .vista-tabla td {
+    padding: 8px 0;
+    border: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  
+  .donations-simple .vista-tabla td::before {
+    content: attr(data-label);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin-right: 10px;
+  }
+
+  .donations-simple .vista-tabla td:first-child {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    padding-bottom: 12px;
+    margin-bottom: 8px;
+    justify-content: flex-start;
+  }
+  .donations-simple .vista-tabla td:first-child::before { display: none; }
+  
+  .donations-simple .progress-wrapper { width: 60%; align-items: flex-end; }
+  
+  /* Header Responsivo */
+  .header { flex-direction: column; align-items: stretch; gap: 12px; }
+  .header-actions { justify-content: space-between; width: 100%; }
+  .header-actions .btn { flex: 1; text-align: center; justify-content: center; }
+}
+
+/* ===== Progress Bar ===== */
+.donations-simple .progress-wrapper { display: flex; flex-direction: column; gap: 6px; min-width: 100px; }
+.donations-simple .vista-tabla .progress-bg { width: 100%; height: 7px; border-radius: 8px; background: #28282f; overflow: hidden; }
+.donations-simple .vista-tabla .progress-fill { height: 100%; border-radius: 8px; background: #f97316; transition: width .3s; }
+.donations-simple .vista-tabla .progress-fill.health-fill { background: #22c55e; }
+.donations-simple .vista-tabla .stat-text { color: #cbd5e1; font-size: 0.8rem; font-weight: 600; }
+
+/* ===== Empty state y Notas ===== */
+.vista-tabla .empty-state-row { text-align: center; padding: 3rem 1rem !important; color: var(--text-muted); font-size: 0.9rem; }
+.simple-note { color: #a1a8b8; font-size: 0.75rem; line-height: 1.5; text-align: center; margin-top: 10px; }
+
+/* ===== Banner de status ===== */
+.status-banner {
+  padding: 0.7rem 1rem; margin-top: 4px; width: 100%;
+  background: rgba(249, 115, 22, 0.08); border: 1px solid rgba(249, 115, 22, 0.35);
+  border-radius: 6px; font-size: 0.85rem; color: #fdba74;
+  text-align: center; font-weight: 500;
+}
+
+/* ===== Ajustes generales de botones ===== */
+.btn-danger { background: rgba(239, 68, 68, 0.1); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
+.btn-danger:hover { background: rgba(239, 68, 68, 0.18); border-color: #ef4444; }
+.modal-input {
+  width: 100%; padding: 0.75rem 0.9rem; background: var(--bg-primary);
+  border: 1px solid var(--border-color); border-radius: 6px;
+  color: var(--text-primary); font-size: 0.9rem; transition: border-color 0.2s;
+}
+.modal-input:focus { outline: none; border-color: #f97316; box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.25); }
+.modal-close {
+  background: none; border: none; color: var(--text-muted); font-size: 1.2rem; 
+  cursor: pointer; padding: 4px; border-radius: 4px;
+}
+.modal-close:hover { background: rgba(255,255,255,0.1); color: var(--text-primary); }
+
+/* ===== Captura de Imagen (Top 5) ===== */
+.capture-area { position: fixed; left: -9999px; top: 0; z-index: -1; }
+.capture-card {
+  width: 650px; background: #12121a; padding: 30px;
+  border-radius: 12px; border: 2px solid #f97316;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: #fff; box-sizing: border-box;
+}
+.capture-header { text-align: center; margin-bottom: 25px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 15px; }
+.capture-header h2 { margin: 0 0 5px 0; font-size: 24px; letter-spacing: 1px; color: #fff; }
+.capture-header h2 span { color: #f97316; }
+.capture-header p { margin: 0; color: #a1a8b8; font-size: 14px; }
+.capture-list { display: flex; flex-direction: column; gap: 12px; }
+.capture-item {
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(255,255,255,0.03); padding: 15px 20px; border-radius: 8px;
+  border-left: 4px solid #f97316;
+}
+.capture-rank { font-size: 20px; font-weight: 800; color: #f97316; width: 40px; }
+.capture-name { flex: 1; font-size: 18px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.capture-clan {
+  font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 4px; text-transform: uppercase;
+}
+.capture-clan.uchiha { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+.capture-clan.akatsuki { background: rgba(59, 130, 246, 0.2); color: #93c5fd; }
+.capture-stats { display: flex; gap: 15px; font-size: 14px; color: #cbd5e1; }
+.capture-stats strong { color: #fb923c; font-size: 16px; }
+.capture-footer { text-align: center; margin-top: 25px; font-size: 12px; color: #555; }
+
+/* Ocultar barra de scroll en el menú */
+.sidebar::-webkit-scrollbar { width: 6px; }
+.sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+
+@media (max-width: 480px) {
+  .donations-simple { padding: 10px; }
+  .simple-panel { padding: 16px 12px; }
+}

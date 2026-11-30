@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0b10">
+  <link rel="icon" href="data:,">
+  <title>Bahamas Donation Tracker</title>
+  <link rel="stylesheet" href="styles.css?v=manual-8">
+  <link rel="stylesheet" href="donations.css?v=manual-8">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <link rel="stylesheet" href="suite.css?v=4">
+</head>
+<body class="donations-simple">
+
+  <!-- Side Menu Overlay -->
+  <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+  <!-- Side Menu Panel -->
+  <aside id="sidebar" class="sidebar" aria-label="Administración">
+    <div class="sidebar-header">
+      <h2>⚙ Administración</h2>
+      <button id="closeSidebar" class="modal-close" type="button" aria-label="Cerrar menú">✕</button>
+    </div>
+    <div class="sidebar-content">
+      <label for="token">Token administrativo</label>
+      <input id="token" class="modal-input" type="password" placeholder="Introduce tu token"
+             autocomplete="current-password" aria-describedby="token-help">
+      <button id="start" class="btn btn-danger" type="button" style="width:100%; margin-top:10px;">Iniciar semana</button>
+      <p id="token-help">Corte automático cada lunes a la 1:00 a. m., hora de Caracas. Este botón permite iniciar una medición extraordinaria antes del próximo corte.</p>
+    </div>
+  </aside>
+
+  <main class="app-container">
+    <header class="header"><div class="brand">
+        <h1 id="appSwitcherTrigger" style="cursor: pointer;" role="button" tabindex="0"
+            aria-haspopup="dialog" aria-expanded="false" aria-controls="appSwitcherMenu">
+          BAHAMAS <span>DONATION TRACKER</span> <span class="brand-arrow">▼</span>
+        </h1>
+      </div><div class="credentials-bar"><div class="refresh-group"><span id="donationsFreshness" class="freshness-dot" title="Sin datos" aria-label="Estado de las donaciones"></span><button id="update" class="btn btn-primary refresh-btn"><span id="donationsRefreshLabel">Actualizar donaciones</span></button></div><button id="captureTop5" class="icon-btn" title="Capturar Top 5" aria-label="Capturar Top 5">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="currentColor" aria-hidden="true">
+    <path d="m256.4 207.4c-42.5-.4-78.1 34.1-78.5 76.2-.4 43.6 33.9 79.5 76.5 80 43.1.5 79.3-33.9 79.8-76 .6-44.6-33.5-79.7-77.8-80.2z"/>
+    <path d="m511.8 203.1c-.1-25.9-11.4-46.8-31.7-62.6-14.4-11.2-30.9-16.3-49.1-16.3-20.8.1-41.5 0-62.9 0-2.1-11.8-3.9-23-6.1-34.2-4.3-21.3-24.1-37.7-45.7-37.7-39.7-.1-79.4-.1-119.2 0-23.3-.2-43.4 16.5-47.5 39.5-1.5 8.1-3 16.3-4.1 24.5-.8 6.1-3.2 8.4-9.7 8.2-19.2-.4-38.4-.2-57.6 0-42.9.4-78.2 36.1-78.2 79v176.8c0 43.4 35.2 79.3 78.5 79.4 118.4.3 236.8.3 355.1.1 42.8-.1 78.1-36.2 78.2-79.1.2-59.3.3-118.5 0-177.6zm-255.4 200.2c-66.1 0-118.5-52.9-118.3-119.4.2-64.2 53.8-116.5 119-116.2 64.8.4 116.8 53.2 116.7 118.5-.1 64.2-53.2 117.1-117.4 117.1zm168.9-178.6c-11.8.1-21.5-9.4-21.6-21.3 0-.1 0-.2 0-.4.4-11.6 9.7-20.8 21.3-21 12.5-.2 21.6 8.7 21.7 21.1s-9 21.6-21.4 21.6z"/>
+  </svg>
+</button><button id="openSidebar" class="icon-btn" title="Configuraciones" aria-label="Abrir configuraciones">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512.001 512.001" fill="currentColor" aria-hidden="true">
+    <path d="M504.008,223.961c-4.121-2.587-36.412-21.931-49.246-27.802l-15.903-38.392c4.725-12.695,13.752-48.308,15.164-54.482 c1.307-5.724-0.418-11.718-4.57-15.87l-24.868-24.867c-4.151-4.152-10.147-5.878-15.87-4.57 c-4.682,1.071-41.226,10.23-54.482,15.164L315.84,57.239c-5.618-12.28-24.386-43.807-27.802-49.246 c-3.121-4.973-8.581-7.992-14.453-7.992h-35.17c-5.872,0-11.332,3.019-14.454,7.992c-2.587,4.121-21.931,36.412-27.802,49.246 l-38.392,15.903c-12.695-4.725-48.308-13.752-54.482-15.164c-5.724-1.307-11.718,0.419-15.87,4.57L62.547,87.416 c-4.152,4.152-5.878,10.146-4.57,15.87c1.071,4.682,10.23,41.226,15.164,54.482L57.238,196.16 c-12.28,5.618-43.807,24.386-49.246,27.802C3.019,227.083,0,232.543,0,238.415v35.17c0,5.872,3.019,11.332,7.992,14.454 c4.121,2.587,36.412,21.931,49.246,27.802l15.903,38.392c-4.725,12.695-13.752,48.308-15.164,54.482 c-1.307,5.724,0.418,11.718,4.57,15.87l24.868,24.868c4.152,4.152,10.148,5.879,15.87,4.57 c4.682-1.071,41.226-10.23,54.482-15.164l38.392,15.903c5.618,12.28,24.386,43.807,27.802,49.246 c3.122,4.973,8.582,7.992,14.454,7.992h35.17c5.872,0,11.332-3.019,14.454-7.992c2.587-4.121,21.931-36.412,27.802-49.246 l38.392-15.903c12.695,4.725,48.308,13.752,54.482,15.164c5.726,1.31,11.719-0.418,15.87-4.57l24.868-24.868 c4.152-4.152,5.878-10.146,4.57-15.87c-1.071-4.682-10.23-41.226-15.164-54.482l15.903-38.392 c12.28-5.618,43.807-24.386,49.246-27.802c4.973-3.122,7.992-8.582,7.992-14.454v-35.17 C512,232.543,508.981,227.083,504.008,223.961z M256,367.605c-61.539,0-111.605-50.066-111.605-111.605 S194.461,144.396,256,144.396s111.605,50.066,111.605,111.605S317.539,367.605,256,367.605z"/>
+  </svg>
+</button></div></header>
+
+    <section class="simple-panel" aria-label="Medición semanal">
+      <div class="simple-controls">
+        <span class="simple-goal">Meta semanal <strong>70 MU + 70 País</strong></span>
+      </div>
+      <div class="simple-summary">
+        <strong id="summary">Cargando miembros…</strong>
+        <div id="dates"></div>
+      </div>
+      <div class="week-timeline" id="weekTimeline" hidden><div class="week-labels"><strong id="weekRemaining"></strong><span id="weekEnds"></span></div><progress id="weekProgress" max="100" value="0" aria-label="Tiempo transcurrido de la semana"></progress></div>
+      <p id="status" class="status-banner" role="status" aria-live="polite" hidden></p>
+    </section>
+
+    <div class="simple-table-wrap">
+      <table class="vista-tabla" id="mainTable">
+        <thead>
+          <tr>
+            <th>Jugador / Clan</th>
+            <th>Donado a MU <span> / 70</span></th>
+            <th>Donado al país <span> / 70</span></th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody id="rows"><tr><td colspan="4" class="empty-state-row">Cargando donaciones…</td></tr></tbody>
+      </table>
+    </div>
+    
+    <p class="simple-note">Semana de lunes a la 1:00 a. m. hasta el siguiente lunes a la 1:00 a. m., hora de Caracas. Los donadores están ordenados por su aporte total (MU + País).</p>
+  </main>
+
+  <div id="captureArea" class="capture-area"></div>
+
+  <script src="donations.js?v=public-refresh-1"></script>
+<div id="appSwitcherOverlay" class="app-switcher-overlay" hidden></div>
+<div id="appSwitcherMenu" class="app-switcher-menu" role="dialog" aria-modal="true" aria-label="Herramientas Bahamas" hidden><button id="closeSwitcherBtn" class="app-switcher-close" aria-label="Cerrar menú">✖</button><div class="app-switcher-title">Bahamas</div><div class="app-switcher-actions"><button class="app-switcher-btn" data-target="warroom"><span class="tool-icon" aria-hidden="true">⚔</span><span>War Room</span></button><button class="app-switcher-btn" data-target="classroom"><span class="tool-icon" aria-hidden="true">✦</span><span>ClassRoom</span></button><button class="app-switcher-btn" data-target="admin"><span class="tool-icon" aria-hidden="true">⚙</span><span>Administración</span></button></div></div>
+<script src="suite-menu.js?v=2"></script>
+</body>
+</html>

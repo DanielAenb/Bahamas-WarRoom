@@ -541,58 +541,6 @@ function bindUiEvents() {
     }, 300);
   });
 
-  // ===== App Switcher =====
-  const appSwitcherTrigger = document.getElementById('appSwitcherTrigger');
-  const appSwitcherOverlay = document.getElementById('appSwitcherOverlay');
-  const appSwitcherMenu    = document.getElementById('appSwitcherMenu');
-  const closeSwitcherBtn   = document.getElementById('closeSwitcherBtn');
-
-  if (appSwitcherTrigger && appSwitcherOverlay && appSwitcherMenu) {
-    const openSwitcher = () => {
-      appSwitcherOverlay.hidden = false;
-      appSwitcherMenu.hidden = false;
-      appSwitcherTrigger.setAttribute('aria-expanded', 'true');
-      requestAnimationFrame(() => {
-        appSwitcherOverlay.classList.add('show');
-        appSwitcherMenu.classList.add('show');
-      });
-      closeSwitcherBtn.focus();
-    };
-    const closeSwitcher = () => {
-      if (appSwitcherMenu.hidden) return;
-      appSwitcherTrigger.setAttribute('aria-expanded', 'false');
-      appSwitcherOverlay.classList.remove('show');
-      appSwitcherMenu.classList.remove('show');
-      setTimeout(() => {
-        appSwitcherOverlay.hidden = true;
-        appSwitcherMenu.hidden = true;
-      }, 250);
-      appSwitcherTrigger.focus();
-    };
-    appSwitcherTrigger.addEventListener('click', openSwitcher);
-    appSwitcherTrigger.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSwitcher(); }
-    });
-    closeSwitcherBtn.addEventListener('click', closeSwitcher);
-    appSwitcherOverlay.addEventListener('click', closeSwitcher);
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !appSwitcherMenu.hidden) closeSwitcher();
-    });
-    document.querySelectorAll('.app-switcher-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const target = btn.dataset.target;
-        if (target === 'warroom') {
-          const path = window.location.pathname;
-          if (path.endsWith('index.html') || path === '/' || path.endsWith('/')) closeSwitcher();
-          else window.location.href = 'index.html';
-        } else if (target === 'classroom') {
-          window.open('classroom.html', '_blank');
-          closeSwitcher();
-        }
-      });
-    });
-  }
-
   // ===== Slider regen =====
   const regenHoursSlider = document.getElementById('regenHoursSlider');
   const regenHoursValue  = document.getElementById('regenHoursValue');

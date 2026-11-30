@@ -14,24 +14,21 @@
   <!-- Reutilizamos los estilos base de la WarRoom para el fondo, header, etc. -->
   <link rel="stylesheet" href="styles.css">
   <!-- Sobrescribimos con los estilos específicos del ClassRoom -->
-  <link rel="stylesheet" href="classroom.css?v=20261027d">
+  <link rel="stylesheet" href="classroom.css?v=purple-1">
   <!-- Guía de texto WorkForce v0.27 -->
-  <link rel="stylesheet" href="workforce.css?v=20261027d">
+  <link rel="stylesheet" href="workforce.css?v=purple-1">
+  <link rel="stylesheet" href="suite.css?v=4">
 </head>
-<body>
+<body class="classroom-page">
+
 
   <div class="app-container">
-    <header class="header">
-      <div class="brand">
+    <header class="header"><div class="brand">
         <h1 id="appSwitcherTrigger" style="cursor: pointer;" role="button" tabindex="0"
             aria-haspopup="dialog" aria-expanded="false" aria-controls="appSwitcherMenu">
           BAHAMAS <span>CLASSROOM</span> <span class="brand-arrow">▼</span>
         </h1>
-      </div>
-      <div class="credentials-bar">
-        <a href="index.html" class="btn btn-secondary" style="text-decoration: none;">Volver a WarRoom</a>
-      </div>
-    </header>
+      </div></header>
 
     <section class="classroom-layout">
       <!-- Menú de temas -->
@@ -70,21 +67,12 @@
   </div>
 
   <!-- App Switcher (Menú flotante) -->
-  <div id="appSwitcherOverlay" class="app-switcher-overlay" hidden></div>
-  <div id="appSwitcherMenu" class="app-switcher-menu" hidden>
-    <button id="closeSwitcherBtn" class="app-switcher-close" aria-label="Cerrar menú">✖</button>
-    <div class="app-switcher-title">Bahamas</div>
-    <div class="app-switcher-actions">
-      <button class="app-switcher-btn" data-target="warroom">
-        <span>⚔️</span> WarRoom
-      </button>
-      <button class="app-switcher-btn active" data-target="classroom">
-        <span>📚</span> ClassRoom
-      </button>
-    </div>
-  </div>
+  
 
   <script src="workforce.js?v=20261027d"></script>
-  <script src="classroom.js?v=20261027d"></script>
+  <script src="classroom.js?v=weekly-1"></script>
+<div id="appSwitcherOverlay" class="app-switcher-overlay" hidden></div>
+<div id="appSwitcherMenu" class="app-switcher-menu" role="dialog" aria-modal="true" aria-label="Herramientas Bahamas" hidden><button id="closeSwitcherBtn" class="app-switcher-close" aria-label="Cerrar menú">✖</button><div class="app-switcher-title">Bahamas</div><div class="app-switcher-actions"><button class="app-switcher-btn" data-target="warroom"><span class="tool-icon" aria-hidden="true">⚔</span><span>War Room</span></button><button class="app-switcher-btn" data-target="donations"><span class="tool-icon" aria-hidden="true">◈</span><span>Donation Tracker</span></button><button class="app-switcher-btn" data-target="admin"><span class="tool-icon" aria-hidden="true">⚙</span><span>Administración</span></button></div></div>
+<script src="suite-menu.js?v=2"></script>
 </body>
 </html>
