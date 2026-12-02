@@ -2,6 +2,7 @@
 const $ = id => document.getElementById(id);
 const API = 'https://bahamas-worker.danieel-dno.workers.dev/donations';
 const TOKEN_KEY = 'bahamas.donations.token';
+const REFRESH_AFTER_MS = 6 * 60 * 60 * 1000;
 let data = null, busy = false;
 
 function controls() {
@@ -71,12 +72,9 @@ function progressCell(value, ready, target, label) {
   td.append(wrapper); return td;
 }
 
-function missingText(a, b) {
-  const mu = Math.max(0, 70 - a), co = Math.max(0, 70 - b);
-  const parts = [];
-  if (mu > 0) parts.push(`MU: ${number(mu)}`);
-  if (co > 0) parts.push(`País: ${number(co)}`);
-  return parts.length ? `Falta ${parts.join(' · ')}` : '';
+function missingText(b) {
+  const remaining = Math.max(0, 70 - b);
+  return remaining > 0 ? `Falta País: ${number(remaining)}` : '';
 }
 
 function getClanName(muId, units) {
@@ -92,15 +90,15 @@ function render() {
     $('rows').replaceChildren();
     const tr = element('tr'), td = element('td', 'empty-state-row',
       'Sin semana iniciada. Abre Administración para guardar la base.');
-    td.colSpan = 4; tr.append(td); $('rows').append(tr);
+    td.colSpan = 3; tr.append(td); $('rows').append(tr);
     $('summary').textContent = 'Sin semana iniciada';
     $('dates').innerHTML = '';
     controls(); return;
   }
   
   const rows = data.stats
-    .map(p => ({ ...p, totalDonated: (Number(p.muDonated) || 0) + (Number(p.countryDonated) || 0) }))
-    .sort((a, b) => b.totalDonated - a.totalDonated);
+    .map(p => ({ ...p, countryDonated: Number(p.countryDonated) || 0 }))
+    .sort((a, b) => b.countryDonated - a.countryDonated);
 
   $('rows').replaceChildren();
   let done = 0;
@@ -109,8 +107,8 @@ function render() {
     const player = rows[i];
     const tr = element('tr');
     const ready = player.baselineReady === true;
-    const a = Number(player.muDonated) || 0, b = Number(player.countryDonated) || 0;
-    const complete = ready && a >= 70 && b >= 70;
+    const b = Number(player.countryDonated) || 0;
+    const complete = ready && b >= 70;
     if (complete) done++;
 
     let medal = '';
@@ -149,13 +147,12 @@ function render() {
     stateCell.append(element('span', 'pill-badge ' + (!ready ? 'standby' : complete ? 'buff' : 'debuff'),
       !ready ? 'Sin base' : complete ? 'Completado' : 'Pendiente'));
     if (ready && !complete) {
-      const text = missingText(a, b);
+      const text = missingText(b);
       if (text) stateCell.append(element('small', 'simple-remaining', text));
     }
 
     tr.append(
       nameCell, 
-      progressCell(a, ready, 'a la MU', 'Donado a MU'), 
       progressCell(b, ready, 'al país', 'Donado al país'), 
       stateCell
     );
@@ -164,10 +161,10 @@ function render() {
   
   if (!rows.length) {
     const tr = element('tr'), td = element('td', 'empty-state-row', 'No hay miembros registrados.');
-    td.colSpan = 4; tr.append(td); $('rows').append(tr);
+    td.colSpan = 3; tr.append(td); $('rows').append(tr);
   }
   
-  $('summary').textContent = `${done} de ${rows.length} miembros completaron ambas metas`;
+  $('summary').textContent = `${done} de ${rows.length} miembros llegaron a 70 al país`;
   
   const startStr = data.period.startedAt ? new Date(data.period.startedAt).toLocaleString() : 'Sin registrar';
   const syncStr = data.period.lastSyncAt ? new Date(data.period.lastSyncAt).toLocaleString() : 'Sin registrar';
@@ -182,21 +179,27 @@ function render() {
 }
 
 async function load() { data = await request('/api/stats'); render(); }
+async function refreshIfStale() {
+  if (!data?.period) return;
+  const lastSync = Date.parse(data.period.lastSyncAt || data.period.startedAt);
+  if (!Number.isFinite(lastSync) || Date.now() - lastSync < REFRESH_AFTER_MS) return;
+  await run(false, { automatic: true });
+}
 
-async function run(start) {
+async function run(start, { automatic = false } = {}) {
   if (busy) return;
   if (!data) { status('Recarga la página para consultar el estado antes de continuar.'); return; }
-  if (!start && !data.period) { status('Inicia la semana desde Administración.'); return; }
+  if (!start && !data.period) { status('La primera semana debe iniciarse desde Administración.'); return; }
   if (start && !getToken()) { status('Introduce tu token administrativo.'); openSettings(); return; }
-  if (start && !confirm('El progreso visible de todas las unidades comenzará desde cero a partir de la lectura actual. ¿Iniciar una nueva semana?')) return;
+  if (start && !automatic && !confirm('El progreso semanal al país comenzará desde cero a partir de la lectura actual. ¿Iniciar una nueva semana?')) return;
 
   const requestId = start ? crypto.randomUUID() : null;
   const expectedPeriodId = data.period?.id ?? null;
   setBusy(true);
   try {
     status(start
-      ? 'Consultando miembros y totales…'
-      : 'Consultando los totales de las unidades y del país…');
+      ? 'Consultando miembros y donaciones al país…'
+      : 'Actualizando donaciones al país…');
     if (start) persistToken();
     const result = await request(
       start ? '/start-week' : '/refresh',
@@ -220,7 +223,7 @@ $('captureTop5').onclick = async () => {
   if (!data?.period || busy) return;
   
   const top5 = data.stats
-    .map(p => ({ ...p, totalDonated: (Number(p.muDonated) || 0) + (Number(p.countryDonated) || 0) }))
+    .map(p => ({ ...p, totalDonated: Number(p.countryDonated) || 0 }))
     .sort((a, b) => b.totalDonated - a.totalDonated)
     .slice(0, 5);
 
@@ -241,12 +244,12 @@ $('captureTop5').onclick = async () => {
     <div class="capture-card">
       <div class="capture-header">
         <h2>BAHAMAS <span>TOP DONADORES</span></h2>
-        <p>Top 5 Semanal Global (Uchiha y Akatsuki)</p>
+        <p>Top 5 semanal de donaciones al país</p>
       </div>
       <div class="capture-list">
         ${top5.map((p, i) => {
           const medal = i === 0 ? '⭐⭐⭐' : i === 1 ? '⭐⭐' : i === 2 ? '⭐' : '';
-          const a = Number(p.muDonated) || 0, b = Number(p.countryDonated) || 0;
+          const b = Number(p.countryDonated) || 0;
           const clan = getClanName(p.muId, data.config.units);
           return `
             <div class="capture-item">
@@ -256,9 +259,7 @@ $('captureTop5').onclick = async () => {
                 <span class="capture-clan ${clan.toLowerCase()}">${clan}</span>
               </div>
               <div class="capture-stats">
-                <span>MU: ${number(a)}</span>
-                <span>País: ${number(b)}</span>
-                <strong>Total: ${number(a + b)}</strong>
+                <strong>País: ${number(b)}</strong>
               </div>
             </div>
           `;
@@ -290,6 +291,7 @@ $('captureTop5').onclick = async () => {
 
 async function bootstrap() {
   await load();
+  await refreshIfStale();
   // El inicio de cada período requiere la acción manual desde Administración.
 }
 
