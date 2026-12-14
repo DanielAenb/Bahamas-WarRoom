@@ -384,3 +384,346 @@
   .donations-simple .simple-panel { padding: 10px; }
   .donations-simple .vista-tabla tr { padding: 8px 10px; }
 }
+
+.donations-simple .sidebar { overflow-y:auto; }
+.settings-dates { display:grid; gap:5px; padding:12px; margin-top:14px; border-top:1px solid var(--border-color); color:var(--text-muted); font-size:.78rem; }
+.donations-toolbar { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+.view-switch { display:inline-flex; padding:3px; border:1px solid var(--border-color); border-radius:9px; background:var(--bg-secondary); }
+.view-switch button { background:transparent; color:var(--text-muted); padding:6px 12px; border-radius:7px; font-size:.8rem; }
+.view-switch button[aria-pressed=true] { background:#9a4d16; color:#fff; }
+#capturePending { padding:8px 12px; font-size:.8rem; }
+#donationsList[hidden],#donationsGrid[hidden] { display:none !important; }
+.donations-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+.donation-card { min-width:0; padding:11px 13px; border:1px solid var(--border-color); border-radius:9px; background:var(--bg-secondary); }
+.donation-card-head { display:flex; align-items:baseline; justify-content:space-between; gap:8px; min-width:0; }
+.donation-card-head strong { min-width:0; overflow-wrap:anywhere; font-size:.88rem; }
+.donation-card-head .clan-badge { flex:none; }
+.donation-card-amount { color:#fdba74; font-weight:650; font-size:.82rem; margin:6px 0; }
+.donation-card-track { height:5px; background:#28282f; border-radius:6px; overflow:hidden; }
+.donation-card-track span { display:block; height:100%; background:#f97316; border-radius:6px; }
+.donation-card small { display:block; color:var(--text-muted); font-size:.7rem; margin-top:5px; }
+.pending-capture { width:650px; }
+.pending-capture-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.pending-capture-item { display:flex; justify-content:space-between; gap:12px; padding:8px 10px; background:#1b202b; border-radius:7px; font-size:13px; }
+.pending-capture-item strong { overflow-wrap:anywhere; }
+.pending-capture-item span { color:#fdba74; white-space:nowrap; }
+@media(max-width:600px) { .donations-grid { gap:6px; } .donation-card { padding:8px; } .donation-card-head { display:block; } .donation-card-head .clan-badge { margin-top:3px; } .donations-toolbar { align-items:stretch; } }
+
+/* Aportes a la UM: secundarios; la meta y el estado siguen el país. */
+.donations-simple .mu-contribution { display:flex; align-items:center; gap:8px; margin-top:3px; color:#8ba9d9; }
+.donations-simple .mu-contribution-bar { display:block; width:100%; height:3px; background:#243044; border-radius:4px; overflow:hidden; }
+.donations-simple .mu-contribution-bar span { display:block; height:100%; background:#5b9df5; }
+.donations-simple .mu-contribution small { flex:none; font-size:.68rem; white-space:nowrap; }
+.donation-card-mu-track { height:3px; margin-top:3px; background:#243044; border-radius:4px; overflow:hidden; }
+.donation-card-mu-track span { display:block; height:100%; background:#5b9df5; }
+.donation-card small:first-of-type { color:#8ba9d9; }
+.capture-stats { flex-direction:column; gap:2px; align-items:flex-end; }
+.capture-stats small { color:#8ba9d9; }
+@media(max-width:600px) { .donations-simple .mu-contribution { display:block; } .donations-simple .mu-contribution small { white-space:normal; } }
+
+/* Jerarquía del resumen y selector deslizante. */
+.donations-simple .simple-panel { align-items:center; text-align:center; }
+.donations-simple .simple-controls { justify-content:center; }
+.donations-simple .simple-summary { align-items:center; text-align:center; }
+.donations-simple .week-timeline { text-align:center; }
+.donations-simple .week-labels { justify-content:center; align-items:center; flex-direction:column; gap:2px; margin-bottom:8px; }
+.donations-simple .view-switch { position:relative; isolation:isolate; display:grid; grid-template-columns:1fr 1fr; width:210px; margin:2px auto 0; padding:3px; }
+.donations-simple .view-switch::before { content:""; position:absolute; z-index:0; top:3px; bottom:3px; left:3px; width:calc(50% - 3px); background:#a94f0d; border-radius:7px; transition:transform .22s ease; }
+.donations-simple .view-switch:has(#gridView[aria-pressed="true"])::before { transform:translateX(100%); }
+.donations-simple .view-switch button,.donations-simple .view-switch button[aria-pressed="true"] { background:transparent; box-shadow:none; color:#aeb5c5; }
+.donations-simple .view-switch button[aria-pressed="true"] { color:white; }
+.donations-simple .status-banner { position:fixed; z-index:1100; top:20px; left:50%; transform:translateX(-50%); width:min(540px,calc(100vw - 28px)); margin:0; padding:10px 14px; box-shadow:0 12px 32px #000a; text-align:center; }
+.donations-simple .status-banner[data-kind="error"] { background:#371b1e; border-color:#d5666b; color:#ffd4d4; }
+.donations-simple .status-banner[data-kind="success"] { background:#183428; border-color:#48a77b; color:#d3ffe9; }
+
+/* Cámara con opciones de captura. */
+.capture-menu-wrap { position:relative; display:inline-flex; }
+.capture-menu { position:absolute; z-index:100; top:calc(100% + 9px); right:0; width:210px; padding:5px; border:1px solid #394252; border-radius:10px; background:#171a22; box-shadow:0 14px 34px #000b; }
+.capture-menu[hidden] { display:none; }
+.capture-menu button { display:block; width:100%; padding:10px 12px; border:0; border-radius:7px; background:transparent; color:#edf1f8; text-align:left; font-size:.82rem; cursor:pointer; }
+.capture-menu button:hover,.capture-menu button:focus-visible { background:#30384a; }
+.capture-menu button:disabled { opacity:.45; cursor:not-allowed; }
+
+/* Lista: usar el ancho para separar barras, cifras y estado. */
+.donations-simple .vista-tabla th:first-child { width:28%; }
+.donations-simple .vista-tabla th:nth-child(2) { width:58%; }
+.donations-simple .vista-tabla th:last-child { width:14%; }
+.donations-simple .vista-tabla td:nth-child(2) { vertical-align:middle; }
+.donations-simple .vista-tabla .progress-wrapper { width:100%; min-width:0; gap:0; }
+.donations-simple .vista-tabla .progress-bg { height:8px; }
+.donations-simple .vista-tabla .stat-text { display:block; margin-top:6px; color:#f4f6fb; }
+.donations-simple .mu-contribution { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; align-items:center; margin-top:8px; }
+.donations-simple .mu-contribution-bar { width:100%; }
+.donations-simple .mu-contribution small { text-align:right; }
+.donations-simple .vista-tabla td:last-child { vertical-align:middle; }
+
+/* Cuadrícula: identidad completa y clan a la derecha. */
+.donation-card-head { align-items:center; }
+.donation-card-identity { display:flex; align-items:center; gap:9px; min-width:0; }
+.donation-card-identity strong { min-width:0; overflow-wrap:anywhere; }
+.donation-card .simple-avatar { width:34px; height:34px; }
+.donation-card-head .clan-badge { margin-left:auto; }
+
+@media(max-width:768px) {
+  .donations-simple .vista-tabla tr { padding:10px 12px; }
+  .donations-simple .vista-tabla td:nth-child(2),.donations-simple .vista-tabla td:last-child { display:block; }
+  .donations-simple .vista-tabla td:nth-child(2)::before { display:block; margin:0 0 6px; }
+  .donations-simple .vista-tabla td:last-child::before { display:inline-block; margin-right:8px; }
+  .donations-simple .vista-tabla .progress-wrapper { width:100%; }
+  .donations-simple .vista-tabla .stat-text { text-align:left; }
+  .donations-simple .mu-contribution { display:grid; }
+  .donations-simple .vista-tabla td:last-child { display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
+  .donations-simple .vista-tabla td:last-child .simple-remaining { margin-left:auto; }
+}
+@media(max-width:600px) {
+  .donation-card-head { display:flex; }
+  .donation-card-head .clan-badge { margin-top:0; }
+  .donation-card-identity { gap:5px; }
+  .donation-card .simple-avatar { width:24px; height:24px; }
+  .donation-card-head strong { font-size:.76rem; }
+  .donation-card-head .clan-badge { font-size:.52rem; padding:1px 3px; }
+  .capture-menu { right:-40px; }
+}
+
+.donations-simple .view-switch button { position:relative; z-index:1; }
+
+/* Donation Tracker: composición final. */
+body.donations-simple {
+  --donation-surface:#131316;
+  --donation-surface-raised:#1b1b20;
+  --donation-line:#30343e;
+  --donation-muted:#a4aab8;
+  --donation-gold:#f5aa32;
+  --donation-blue:#69a7f7;
+  width:100%; max-width:none; padding:18px clamp(12px,2vw,30px) 36px;
+  color:#f2f3f6;
+}
+.donations-simple .app-container { max-width:1480px; margin:0 auto; gap:18px; }
+.donations-simple .header { padding-bottom:14px; border-bottom:1px solid var(--donation-line); }
+
+/* Un único centro de lectura: meta, resultado y tiempo. */
+.donations-simple .simple-panel {
+  position:relative; display:grid; grid-template-columns:minmax(0,1fr) auto;
+  align-items:center; gap:9px 24px; padding:20px clamp(18px,3vw,36px);
+  border:1px solid #4a3925; border-radius:18px;
+  background:radial-gradient(circle at 85% -45%,#70441b38,transparent 48%),
+    linear-gradient(145deg,#1b1916,#131316 72%);
+  box-shadow:0 16px 40px #0004; text-align:left;
+}
+.donations-simple .simple-controls { grid-column:1; justify-content:flex-start; }
+.donations-simple .simple-goal {
+  padding:0; border:0; border-radius:0; background:none; box-shadow:none;
+  color:#b5a995; font-size:.74rem; font-weight:700; letter-spacing:.11em; text-transform:uppercase;
+}
+.donations-simple .simple-goal strong { color:var(--donation-gold); font-size:.81rem; letter-spacing:0; text-transform:none; }
+.donations-simple .simple-summary { grid-column:1; align-items:flex-start; text-align:left; }
+.donations-simple .simple-summary strong {
+  color:#fff; font-size:clamp(1.18rem,2vw,1.7rem); font-weight:750;
+  letter-spacing:-.025em; line-height:1.2;
+}
+.donations-simple .view-switch { grid-column:2; grid-row:1 / 3; align-self:center; width:220px; margin:0; border-color:#494039; background:#25231f; }
+.donations-simple .view-switch::before { background:linear-gradient(135deg,#d78118,#f2a329); box-shadow:0 2px 8px #0005; }
+.donations-simple .view-switch button { font-weight:700; }
+.donations-simple .week-timeline { grid-column:1 / -1; margin-top:12px; }
+.donations-simple .week-labels { flex-direction:row; justify-content:space-between; margin-bottom:8px; text-align:left; }
+.donations-simple .week-labels strong { color:#f3f4f7; font-size:.83rem; }
+.donations-simple .week-labels span { color:var(--donation-muted); font-size:.78rem; }
+.donations-simple #weekProgress { display:block; width:100%; height:7px; border:0; border-radius:8px; overflow:hidden; background:#34313a; accent-color:var(--donation-gold); }
+.donations-simple #weekProgress::-webkit-progress-bar { background:#34313a; }
+.donations-simple #weekProgress::-webkit-progress-value { background:linear-gradient(90deg,#d56d20,#f4a627); border-radius:8px; }
+.donations-simple #weekProgress::-moz-progress-bar { background:#f4a627; }
+
+/* Lista: cada cifra pertenece visualmente a su barra. */
+.donations-simple .simple-table-wrap { overflow:hidden; border:1px solid var(--donation-line); border-radius:16px; background:var(--donation-surface); }
+.donations-simple .vista-tabla { width:100%; table-layout:fixed; }
+.donations-simple .vista-tabla th { padding:13px 20px; color:#929aa9; background:#19191d; border-bottom:1px solid var(--donation-line); font-size:.67rem; letter-spacing:.11em; }
+.donations-simple .vista-tabla th:first-child { width:29%; }
+.donations-simple .vista-tabla th:nth-child(2) { width:55%; }
+.donations-simple .vista-tabla th:last-child { width:16%; }
+.donations-simple .vista-tabla td { padding:14px 20px; border-bottom:1px solid #292d36; }
+.donations-simple .vista-tabla tbody tr:last-child td { border-bottom:0; }
+.donations-simple .vista-tabla tbody tr:hover { background:#ffffff08; }
+.donations-simple .player-info { gap:12px; }
+.donations-simple .simple-avatar { width:40px; height:40px; border:1px solid #51402b; }
+.donations-simple .player-name-wrap strong { font-size:.89rem; line-height:1.3; }
+.donations-simple .clan-badge { font-size:.59rem; letter-spacing:.07em; }
+.donations-simple .vista-tabla .progress-wrapper { gap:0; }
+.donations-simple .progress-heading { display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:7px; }
+.donations-simple .progress-heading span { color:var(--donation-muted); font-size:.72rem; }
+.donations-simple .progress-heading strong { color:#fff; font-size:.83rem; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.donations-simple .vista-tabla .progress-bg { height:8px; background:#343039; }
+.donations-simple .vista-tabla .progress-fill { background:linear-gradient(90deg,#d5791e,#f4a52b); }
+.donations-simple .vista-tabla .progress-fill.health-fill { background:linear-gradient(90deg,#c88324,#f4b442); }
+.donations-simple .mu-contribution { grid-template-columns:minmax(0,1fr) auto; margin-top:8px; }
+.donations-simple .mu-contribution-bar { height:3px; background:#263449; }
+.donations-simple .mu-contribution small { color:var(--donation-blue); font-size:.67rem; }
+.donations-simple .vista-tabla .pill-badge { box-shadow:none; font-size:.69rem; }
+.donations-simple .simple-remaining { display:block; margin-top:5px; color:#db9c55; font-size:.67rem; }
+
+/* Cuadrícula: dos tarjetas anchas, con el mismo orden de lectura. */
+.donations-simple .donations-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.donations-simple .donation-card { padding:17px 19px; border:1px solid var(--donation-line); border-radius:15px; background:var(--donation-surface); box-shadow:0 6px 18px #0002; }
+.donations-simple .donation-card:hover { border-color:#665039; background:var(--donation-surface-raised); }
+.donations-simple .donation-card-head { align-items:center; }
+.donations-simple .donation-card-identity { gap:11px; }
+.donations-simple .donation-card .simple-avatar { width:38px; height:38px; }
+.donations-simple .donation-card-head strong { font-size:.91rem; }
+.donations-simple .donation-card-amount { margin:13px 0 8px; color:#f7bd61; font-variant-numeric:tabular-nums; }
+.donations-simple .donation-card-amount strong { font-size:1.22rem; color:#fff; }
+.donations-simple .donation-card-amount span { font-size:.79rem; color:#c7ad87; }
+.donations-simple .donation-card-track { height:8px; background:#343039; }
+.donations-simple .donation-card-track span { background:linear-gradient(90deg,#d5791e,#f4a52b); }
+.donations-simple .donation-card-mu-track { height:3px; margin-top:7px; }
+.donations-simple .donation-card small { font-size:.73rem; margin-top:8px; }
+.donations-simple .donation-card small:last-child { color:#c1c5ce; }
+.donations-simple .donation-card.is-pending small:last-child { color:#dcaa71; }
+
+@media(max-width:800px) {
+  .donations-simple .simple-panel { grid-template-columns:1fr; text-align:center; padding:18px; }
+  .donations-simple .simple-controls { justify-content:center; }
+  .donations-simple .simple-summary { align-items:center; text-align:center; }
+  .donations-simple .view-switch { grid-column:1; grid-row:auto; justify-self:center; margin-top:3px; }
+  .donations-simple .week-timeline { grid-column:1; margin-top:7px; }
+  .donations-simple .week-labels { justify-content:center; text-align:center; }
+  .donations-simple .vista-tabla tr { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px 12px; margin-bottom:9px; padding:13px; border:1px solid var(--donation-line); border-radius:13px; background:var(--donation-surface); }
+  .donations-simple .simple-table-wrap { border:0; overflow:visible; background:none; }
+  .donations-simple .vista-tabla td { display:block; width:auto; padding:0; border:0; }
+  .donations-simple .vista-tabla td:first-child { grid-column:1; grid-row:1; border:0; margin:0; padding:0; }
+  .donations-simple .vista-tabla td:nth-child(2) { grid-column:1 / -1; grid-row:2; }
+  .donations-simple .vista-tabla td:last-child { grid-column:2; grid-row:1; display:flex; align-items:center; justify-content:flex-end; }
+  .donations-simple .vista-tabla td::before { display:none !important; }
+  .donations-simple .vista-tabla td:last-child .simple-remaining { display:none; }
+  .donations-simple .vista-tabla .progress-wrapper { width:100%; }
+  .donations-simple .vista-tabla .progress-heading { margin-bottom:6px; }
+  .donations-simple .vista-tabla .progress-bg { height:7px; }
+  .donations-simple .mu-contribution { display:grid; }
+  .donations-simple .simple-avatar { width:34px; height:34px; }
+}
+@media(max-width:600px) {
+  body.donations-simple { padding:9px 8px 24px; }
+  .donations-simple .app-container { gap:11px; }
+  .donations-simple .simple-panel { padding:15px 12px; border-radius:13px; }
+  .donations-simple .simple-summary strong { font-size:1.08rem; }
+  .donations-simple .week-labels { flex-direction:column; gap:1px; }
+  .donations-simple .donations-grid { gap:7px; }
+  .donations-simple .donation-card { padding:10px; border-radius:11px; }
+  .donations-simple .donation-card-identity { gap:5px; }
+  .donations-simple .donation-card .simple-avatar { width:25px; height:25px; }
+  .donations-simple .donation-card-head strong { font-size:.72rem; }
+  .donations-simple .donation-card-head .clan-badge { font-size:.49rem; }
+  .donations-simple .donation-card-amount { margin:9px 0 6px; }
+  .donations-simple .donation-card-amount strong { font-size:.95rem; }
+  .donations-simple .donation-card-amount span { font-size:.64rem; }
+  .donations-simple .donation-card small { font-size:.63rem; }
+}
+@media(max-width:360px) {
+  .donations-simple .donations-grid { grid-template-columns:1fr; }
+}
+
+/* Un solo selector, sin bordes nativos en cada mitad. */
+.donations-simple .view-switch {
+  border:1px solid #51412e; outline:0; box-shadow:none;
+  background:#211e1c;
+}
+.donations-simple .view-switch button,
+.donations-simple .view-switch button[aria-pressed="true"] {
+  appearance:none; -webkit-appearance:none; border:0 !important; outline:0;
+  box-shadow:none !important; background:transparent !important;
+  text-shadow:none; cursor:pointer;
+}
+.donations-simple .view-switch button:focus-visible {
+  outline:2px solid #f5b654; outline-offset:-3px;
+}
+
+/* Ranking por luz sobre la superficie normal, sin bordes adicionales. */
+.donations-simple .top-donor-1 { --rank-tint:#d991273c; }
+.donations-simple .top-donor-2 { --rank-tint:#d9912730; }
+.donations-simple .top-donor-3 { --rank-tint:#d9912726; }
+.donations-simple .top-donor-4 { --rank-tint:#d991271c; }
+.donations-simple .top-donor-5 { --rank-tint:#d9912714; }
+.donations-simple .bottom-donor-1 { --rank-tint:#c23b4a42; }
+.donations-simple .bottom-donor-2 { --rank-tint:#c23b4a3b; }
+.donations-simple .bottom-donor-3 { --rank-tint:#c23b4a34; }
+.donations-simple .bottom-donor-4 { --rank-tint:#c23b4a2e; }
+.donations-simple .bottom-donor-5 { --rank-tint:#c23b4a28; }
+.donations-simple .bottom-donor-6 { --rank-tint:#c23b4a22; }
+.donations-simple .bottom-donor-7 { --rank-tint:#c23b4a1d; }
+.donations-simple .bottom-donor-8 { --rank-tint:#c23b4a18; }
+.donations-simple .bottom-donor-9 { --rank-tint:#c23b4a13; }
+.donations-simple .bottom-donor-10 { --rank-tint:#c23b4a0e; }
+.donations-simple .vista-tabla tbody tr.top-donor,
+.donations-simple .vista-tabla tbody tr.bottom-donor {
+  background:linear-gradient(90deg,var(--rank-tint),transparent 84%),var(--donation-surface);
+}
+.donations-simple .donation-card.top-donor,
+.donations-simple .donation-card.bottom-donor {
+  border-color:var(--donation-line);
+  background:radial-gradient(circle at 0 0,var(--rank-tint),transparent 78%),var(--donation-surface);
+}
+.donations-simple .donation-card.top-donor:hover,
+.donations-simple .donation-card.bottom-donor:hover {
+  background:radial-gradient(circle at 0 0,var(--rank-tint),transparent 78%),var(--donation-surface-raised);
+}
+
+/* Número de puesto visible solo en las tarjetas del Top 5. */
+.donations-simple .donation-card.top-donor { position:relative; padding-bottom:23px; }
+.donations-simple .grid-rank-number { position:absolute; right:17px; bottom:12px; color:#d6a255; font-size:.68rem; font-weight:800; letter-spacing:.08em; line-height:1; opacity:.9; }
+@media(max-width:600px) { .donations-simple .donation-card.top-donor { padding-bottom:20px; } .donations-simple .grid-rank-number { right:10px; bottom:9px; font-size:.62rem; } }
+
+/* Capturas descargables con el mismo lenguaje visual de la página. */
+.capture-card {
+  width:650px; box-sizing:border-box; padding:26px;
+  border:1px solid #3b3b40; border-radius:16px;
+  background:#131316; color:#f2f3f6;
+  font-family:Geist,'Segoe UI',Arial,sans-serif;
+}
+.capture-header { text-align:left; margin:0 0 18px; padding:0 0 16px; border-bottom:1px solid #303036; }
+.capture-header h2 { margin:0 0 5px; color:#fff; font-size:24px; line-height:1.2; letter-spacing:-.02em; }
+.capture-header h2 span { color:#f1ad48; }
+.capture-header p { margin:0; color:#a4aab8; font-size:13px; }
+.capture-list { display:grid; gap:9px; }
+.capture-item { display:grid; grid-template-columns:36px minmax(0,1fr) 195px; align-items:center; gap:12px; min-height:76px; padding:12px 14px; border:1px solid #30343e; border-radius:11px; background:#131316; }
+.capture-item.capture-top-1 { background:linear-gradient(90deg,#d991273c,transparent 84%),#131316; }
+.capture-item.capture-top-2 { background:linear-gradient(90deg,#d9912730,transparent 84%),#131316; }
+.capture-item.capture-top-3 { background:linear-gradient(90deg,#d9912726,transparent 84%),#131316; }
+.capture-item.capture-top-4 { background:linear-gradient(90deg,#d991271c,transparent 84%),#131316; }
+.capture-item.capture-top-5 { background:linear-gradient(90deg,#d9912714,transparent 84%),#131316; }
+.capture-rank { width:auto; color:#d6a255; font-size:14px; font-weight:800; }
+.capture-person { display:flex; align-items:center; gap:9px; min-width:0; }
+.capture-avatar { flex:none; display:grid; place-items:center; width:31px; height:31px; border:1px solid #695137; border-radius:50%; background:#392918; color:#ffca85; font-size:13px; font-weight:800; }
+.capture-name { display:flex; flex-direction:column; align-items:flex-start; gap:3px; min-width:0; color:#f4f5f7; font-size:14px; font-weight:700; overflow-wrap:anywhere; }
+.capture-clan { font-size:9px; padding:2px 5px; letter-spacing:.05em; }
+.capture-stats { display:flex; flex-direction:column; align-items:stretch; gap:4px; text-align:right; }
+.capture-stats strong { color:#f4f5f7; font-size:13px; font-weight:750; }
+.capture-stats small { color:#79aef5; font-size:10px; }
+.capture-track { width:100%; height:5px; overflow:hidden; border-radius:5px; background:#353039; }
+.capture-track span { display:block; height:100%; border-radius:5px; background:#e9a235; }
+.capture-footer { margin-top:18px; padding-top:12px; border-top:1px solid #303036; color:#9298a4; text-align:left; font-size:11px; }
+.pending-capture { width:650px; }
+.pending-capture-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.pending-capture-item { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px 10px; align-items:center; padding:10px 11px; border:1px solid #30343e; border-radius:10px; background:#131316; font-size:12px; }
+.pending-capture-person { display:flex; align-items:center; gap:7px; min-width:0; }
+.pending-capture-person strong { min-width:0; color:#f2f3f6; overflow-wrap:anywhere; }
+.pending-capture-item .capture-avatar { width:25px; height:25px; font-size:11px; }
+.pending-capture-amount { color:#f2c078; font-weight:800; white-space:nowrap; }
+.pending-capture-item .capture-track { grid-column:1 / -1; }
+.pending-capture-item small { grid-column:1 / -1; color:#79aef5; font-size:10px; }
+
+/* Fotos y segunda barra en las imágenes descargables. */
+.capture-card .capture-avatar { position:relative; overflow:hidden; }
+.capture-card .capture-avatar img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border-radius:50%; }
+.capture-mu-track { width:100%; height:3px; overflow:hidden; border-radius:4px; background:#263449; }
+.capture-mu-track span { display:block; height:100%; background:#69a7f7; }
+.pending-capture-item .capture-mu-track { grid-column:1 / -1; }
+.pending-capture-person { display:grid; grid-template-columns:25px minmax(0,1fr); gap:2px 7px; }
+.pending-capture-person .capture-avatar { grid-row:1 / 3; }
+.pending-capture-person .capture-clan { grid-column:2; justify-self:start; }
+.pending-capture-item.capture-low { background:linear-gradient(90deg,#c23b4a25,transparent 84%),#131316; }
+
+/* La barra temporal usa un color neutro; el dorado queda para el ranking. */
+.donations-simple #weekProgress { background:#303039; accent-color:#8794a7; }
+.donations-simple #weekProgress::-webkit-progress-bar { background:#303039; }
+.donations-simple #weekProgress::-webkit-progress-value { background:#8794a7; }
+.donations-simple #weekProgress::-moz-progress-bar { background:#8794a7; }
+.donations-simple .simple-panel { border-color:#39383c; background:linear-gradient(145deg,#19191c,#131316 72%); }
+.donations-simple .week-timeline { padding-top:10px; border-top:1px solid #ffffff12; }
