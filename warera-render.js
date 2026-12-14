@@ -102,6 +102,16 @@ function getStatusHtml(player) {
     return `<span class="player-level${compact ? ' player-level-sm' : ''}" title="Nivel ${n}">Nv.${compact ? '' : ' '}${n}</span>`;
   }
 
+  function resetAvatarHtml(player, safeAvatar, safeName, safeId, compact = false) {
+    const avatarClass = compact ? 'mini-avatar' : 'avatar';
+    const image = `<img src="${safeAvatar}" class="${avatarClass}" alt="${safeName}" loading="lazy" data-avatar-player="${safeId}">`;
+    const start = Date.parse(player.lastSkillsResetAt);
+    const days = Number(player.resetCooldownDays);
+    if (!Number.isFinite(start) || !Number.isFinite(days) || days <= 0) return image;
+    const end = start + days * 86400000;
+    return `<span class="reset-avatar-ring" data-reset-start="${start}" data-reset-end="${end}" title="Cooldown de habilidades (estimado)" aria-label="Cooldown de habilidades (estimado)">${image}</span>`;
+  }
+
   // ===== VISTAS =====
   function renderTabla(players) {
     const state = deps.getState();
@@ -112,7 +122,9 @@ function getStatusHtml(player) {
       const statusHtml = getStatusHtml(p);
       const modoBadge = p.modo === 'WAR'
         ? `<span class="badge-mode badge-war">WAR</span>`
-        : `<span class="badge-mode badge-eco">ECO</span>`;
+        : p.modo === 'LOOT'
+          ? `<span class="badge-mode badge-loot">LOOT</span>`
+          : `<span class="badge-mode badge-eco">ECO</span>`;
       const healthPct = p.healthMax > 0 ? Math.min(100, (p.health / p.healthMax) * 100) : 0;
       const hungerPct = p.hungerMax > 0 ? Math.min(100, (p.hunger / p.hungerMax) * 100) : 0;
 
@@ -131,7 +143,7 @@ function getStatusHtml(player) {
         <tr class="${rowClass}" data-copy-player="${safeId}" style="animation-delay: ${index * 0.05}s">
           <td>
             <div class="player-info">
-              <img src="${safeAvatar}" class="avatar" alt="${safeName}" loading="lazy" data-avatar-player="${safeId}">
+              ${resetAvatarHtml(p, safeAvatar, safeName, safeId)}
               <strong>${safeName}</strong>
               ${getLevelBadge(p)}
             </div>
@@ -175,7 +187,9 @@ function getStatusHtml(player) {
       const statusHtml = getStatusHtml(p);
       const modoBadge = p.modo === 'WAR'
         ? `<span class="modo-badge war">WAR</span>`
-        : `<span class="modo-badge eco">ECO</span>`;
+        : p.modo === 'LOOT'
+          ? `<span class="modo-badge loot">LOOT</span>`
+          : `<span class="modo-badge eco">ECO</span>`;
       const healthPct = p.healthMax > 0 ? Math.min(100, (p.health / p.healthMax) * 100) : 0;
       const hungerPct = p.hungerMax > 0 ? Math.min(100, (p.hunger / p.hungerMax) * 100) : 0;
       const estadoClass = eff.toLowerCase();
@@ -190,7 +204,7 @@ function getStatusHtml(player) {
       return `
         <div class="tarjeta-usuario ${estadoClass}" data-copy-player="${safeId}" style="animation-delay: ${index * 0.05}s">
           <div class="player-info">
-            <img src="${safeAvatar}" class="avatar" alt="${safeName}" loading="lazy" data-avatar-player="${safeId}">
+            ${resetAvatarHtml(p, safeAvatar, safeName, safeId)}
             <div class="player-name-wrap">
               <span class="player-name">${safeName}</span>
               ${getLevelBadge(p)}
@@ -247,7 +261,7 @@ function getStatusHtml(player) {
       return `
         <div class="mini-card ${estadoClass}" data-copy-player="${safeId}" style="animation-delay: ${index * 0.02}s">
           <div class="mini-top">
-            <img src="${safeAvatar}" class="mini-avatar" alt="${safeName}" loading="lazy" data-avatar-player="${safeId}">
+            ${resetAvatarHtml(p, safeAvatar, safeName, safeId, true)}
             <span class="mini-name" title="${safeName}">${shortName}</span>
             ${getLevelBadge(p, true)}
           </div>
@@ -274,6 +288,23 @@ function getStatusHtml(player) {
   // ===== TIMERS Y DAÑOS DINÁMICOS =====
   function actualizarTemporizadores() {
     const state = deps.getState();
+    document.querySelectorAll('.reset-avatar-ring').forEach(el => {
+      const start = Number(el.dataset.resetStart);
+      const end = Number(el.dataset.resetEnd);
+      const duration = end - start;
+      if (!Number.isFinite(duration) || duration <= 0) return;
+      const now = Date.now();
+      const progress = Math.max(0, Math.min(100, (now - start) / duration * 100));
+      el.style.setProperty('--reset-progress', `${progress}%`);
+      const remaining = Math.max(0, end - now);
+      const days = Math.floor(remaining / 86400000);
+      const hours = Math.ceil((remaining % 86400000) / 3600000);
+      const label = remaining > 0
+        ? `Reinicio de habilidades en aprox. ${days} d ${hours} h`
+        : 'Cooldown de habilidades terminado (estimado)';
+      el.title = label;
+      el.setAttribute('aria-label', label);
+    });
     document.querySelectorAll('.timer-text').forEach(el => {
       const player = state.playersById.get(el.dataset.playerId);
       if (player && effectiveStatusOf(player) !== 'STANDBY') {
@@ -327,7 +358,10 @@ function getStatusHtml(player) {
     if (!state.smartSort) { deps.debuffPanel.hidden = true; return; }
 
     let list = [...state.playersData];
-    if (state.selectedMode !== 'ALL') list = list.filter(p => p.modo === state.selectedMode);
+    if (state.selectedMode !== 'ALL') {
+      list = list.filter(p => p.modo === state.selectedMode ||
+        (state.selectedMode === 'ECO' && p.modo === 'LOOT'));
+    }
 
     const debuffed = list
       .filter(p => effectiveStatusOf(p) === 'DEBUFF' && p.pillRemainingMs > 0 && p.pillRemainingMs <= deps.DEBUFF_WINDOW_MS)

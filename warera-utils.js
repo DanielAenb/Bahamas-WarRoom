@@ -43,7 +43,10 @@ function getFilteredAndSortedPlayers(playersData, selectedMode, smartSort, orden
 
   if (selectedMode !== 'ALL') {
     const modeTarget = String(selectedMode).trim().toUpperCase();
-    list = list.filter(p => String(p.modo || '').trim().toUpperCase() === modeTarget);
+    list = list.filter(p => {
+      const mode = String(p.modo || '').trim().toUpperCase();
+      return mode === modeTarget || (modeTarget === 'ECO' && mode === 'LOOT');
+    });
   }
 
   const statusOf = typeof getEffectiveStatus === 'function'

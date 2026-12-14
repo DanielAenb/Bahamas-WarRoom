@@ -357,6 +357,27 @@ input:checked + .slider:before { transform: translateX(22px); background-color: 
 .vista-tabla tbody tr:hover { background-color: rgba(255, 255, 255, 0.03); }
 .vista-tabla tbody tr.out-of-combat { opacity: 0.45; }
 .vista-tabla .player-info { display: flex; align-items: center; gap: 8px; }
+.reset-avatar-ring {
+  --reset-progress: 0%;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  padding: 2px;
+  border-radius: 50%;
+  background: conic-gradient(#60a5fa var(--reset-progress), #3d4350 0);
+}
+.reset-avatar-ring .avatar,
+.reset-avatar-ring .mini-avatar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.tarjeta-usuario .reset-avatar-ring { width: 40px; height: 40px; }
+.mini-card .reset-avatar-ring { width: 24px; height: 24px; padding: 1.5px; }
 .vista-tabla .avatar {
   width: 28px; height: 28px;
   border-radius: 50%;
@@ -410,6 +431,12 @@ input:checked + .slider:before { transform: translateX(22px); background-color: 
   color: #86efac;
   border: 1px solid rgba(34, 197, 94, 0.4);
   box-shadow: 0 0 8px rgba(34, 197, 94, 0.35);
+}
+.badge-loot {
+  background-color: rgba(59, 130, 246, 0.2);
+  color: #93c5fd;
+  border: 1px solid rgba(59, 130, 246, 0.45);
+  box-shadow: 0 0 8px rgba(59, 130, 246, 0.3);
 }
 .vista-tabla .stat-text {
   font-size: 0.82rem;
@@ -540,6 +567,12 @@ input:checked + .slider:before { transform: translateX(22px); background-color: 
   color: #86efac;
   border: 1px solid rgba(34, 197, 94, 0.4);
   box-shadow: 0 0 8px rgba(34, 197, 94, 0.35);
+}
+.tarjeta-usuario .modo-badge.loot {
+  background-color: rgba(59, 130, 246, 0.2);
+  color: #93c5fd;
+  border: 1px solid rgba(59, 130, 246, 0.45);
+  box-shadow: 0 0 8px rgba(59, 130, 246, 0.3);
 }
 .tarjeta-usuario .stat-row { display: flex; flex-direction: column; gap: 0.2rem; }
 
@@ -1830,6 +1863,33 @@ input:checked + .slider.damage-slider-secondary {
 .status-menu .opt-buff  { color: #4ade80; }
 .status-menu .opt-tired { color: #f97316; }
 .status-menu .opt-reset { color: var(--text-muted); }
+
+.player-quick-menu {
+  position: fixed;
+  z-index: 10001;
+  width: min(320px, calc(100vw - 20px));
+  padding: 16px;
+  border: 1px solid #3c526c;
+  border-radius: 15px;
+  background: #171a22;
+  box-shadow: 0 18px 45px #000b;
+  color: var(--text-primary);
+  animation: statusMenuIn .16s ease-out;
+}
+.player-quick-top { display: flex; align-items: center; gap: 11px; }
+.player-quick-avatar { width: 48px; height: 48px; flex: none; border-radius: 50%; object-fit: cover; background: #273144; }
+.player-quick-identity { display: flex; flex: 1; min-width: 0; flex-direction: column; }
+.player-quick-identity strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1rem; }
+.player-quick-identity span { color: #9eafc5; font-size: .8rem; }
+.player-quick-close { align-self: flex-start; padding: 0 4px; border: 0; background: none; color: #a9b4c3; font-size: 1.45rem; line-height: 1; cursor: pointer; }
+.player-quick-reset { display: grid; grid-template-columns: 1fr auto; gap: 5px 8px; margin: 15px 0; padding: 11px 12px; border: 1px solid #303c50; border-radius: 10px; background: #202734; }
+.player-quick-reset>span:first-child { color: #9eafc5; font-size: .76rem; }
+.player-quick-reset strong { font-size: .78rem; color: #c6ddff; text-align: right; }
+.player-quick-track { grid-column: 1 / -1; height: 4px; overflow: hidden; border-radius: 4px; background: #3a4557; }
+.player-quick-track span { display: block; height: 100%; border-radius: inherit; background: #60a5fa; }
+.player-quick-camera { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 10px 12px; border: 1px solid #3576ba; border-radius: 9px; background: #1d4b78; color: #e8f4ff; font: inherit; font-size: .87rem; font-weight: 700; cursor: pointer; }
+.player-quick-camera:hover,.player-quick-camera:focus-visible { background: #286298; }
+@media(max-width:420px){.player-quick-menu{padding:13px}.player-quick-reset{grid-template-columns:1fr}.player-quick-reset strong{text-align:left}}
 
 /* ===== ESTADO TIRED ===== */
 /* Badge con estilo naranja */

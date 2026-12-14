@@ -35,7 +35,10 @@
       badgeWarBorder: 'rgba(239, 68, 68, 0.55)',
       badgeEcoBg: 'rgba(34, 197, 94, 0.20)',
       badgeEcoText: '#86efac',
-      badgeEcoBorder: 'rgba(34, 197, 94, 0.55)'
+      badgeEcoBorder: 'rgba(34, 197, 94, 0.55)',
+      badgeLootBg: 'rgba(59, 130, 246, 0.20)',
+      badgeLootText: '#93c5fd',
+      badgeLootBorder: 'rgba(59, 130, 246, 0.55)'
     }
   };
 
@@ -165,10 +168,12 @@
   }
 
   function drawModoBadge(ctx, modo, x, y, size = 'md') {
-    const isWar = modo === 'WAR';
-    const bg     = isWar ? CAPTURE.C.badgeWarBg     : CAPTURE.C.badgeEcoBg;
-    const fg     = isWar ? CAPTURE.C.badgeWarText   : CAPTURE.C.badgeEcoText;
-    const border = isWar ? CAPTURE.C.badgeWarBorder : CAPTURE.C.badgeEcoBorder;
+    const palette = modo === 'WAR'
+      ? [CAPTURE.C.badgeWarBg, CAPTURE.C.badgeWarText, CAPTURE.C.badgeWarBorder]
+      : modo === 'LOOT'
+        ? [CAPTURE.C.badgeLootBg, CAPTURE.C.badgeLootText, CAPTURE.C.badgeLootBorder]
+        : [CAPTURE.C.badgeEcoBg, CAPTURE.C.badgeEcoText, CAPTURE.C.badgeEcoBorder];
+    const [bg, fg, border] = palette;
     const fontSize = size === 'sm' ? 11 : size === 'lg' ? 15 : 13;
     ctx.font = `bold ${fontSize}px ${CAPTURE.FONT}`;
     const textW = ctx.measureText(modo).width;

@@ -14,7 +14,10 @@
   const API_BASE = 'https://api2.warera.io/trpc';
   const API_KEY_STORAGE = 'warera_api_key';
   const WAR_ATTACK_LEVEL_THRESHOLD = 2;
+  const LOOT_LEVEL_THRESHOLD = 7;
+  const RESET_COOLDOWN_FALLBACK_DAYS = 7;
   const REQUEST_TIMEOUT_MS = 15000;
+  let resetCooldownDaysPromise;
 
   // Techo práctico medido: 50 OK, 100 falla con 413. Margen seguro: 40.
   const BATCH_LIMIT = 25;
@@ -61,6 +64,19 @@
     } finally {
       clearTimeout(timer);
     }
+  }
+
+  function getResetCooldownDays() {
+    if (!resetCooldownDaysPromise) {
+      resetCooldownDaysPromise = fetchWithTimeout(`${API_BASE}/gameConfig.getGameConfig`, {}, 5000)
+        .then(response => response.ok ? response.json() : null)
+        .then(json => {
+          const days = Number(json?.result?.data?.user?.resetSkillDaysCooldown);
+          return Number.isFinite(days) && days > 0 ? days : RESET_COOLDOWN_FALLBACK_DAYS;
+        })
+        .catch(() => RESET_COOLDOWN_FALLBACK_DAYS);
+    }
+    return resetCooldownDaysPromise;
   }
 
   async function callBatch(procedures, body) {
@@ -153,14 +169,22 @@
     return { mu: muData, members, failuresDetail };
   }
 
-  function formatPlayer(user, now) {
+  function formatPlayer(user, now, resetCooldownDays) {
     const healthVal  = user.skills?.health?.currentBarValue ?? 0;
     const healthMax  = user.skills?.health?.total           ?? 100;
     const hungerVal  = user.skills?.hunger?.currentBarValue ?? 0;
     const hungerMax  = user.skills?.hunger?.total           ?? 10;
 
-    const attackLevel = user.skills?.attack?.level ?? 0;
-    const modo = attackLevel > WAR_ATTACK_LEVEL_THRESHOLD ? 'WAR' : 'ECO';
+    const skillLevel = name => Number(user.skills?.[name]?.level) || 0;
+    const attackLevel = skillLevel('attack');
+    // El build de cajas combina Loot y defensa, pero no es un build de daño WAR.
+    const isLoot = skillLevel('lootChance') >= LOOT_LEVEL_THRESHOLD &&
+      attackLevel <= WAR_ATTACK_LEVEL_THRESHOLD &&
+      skillLevel('armor') >= 5 && skillLevel('dodge') >= 5;
+    const isWar = attackLevel > WAR_ATTACK_LEVEL_THRESHOLD ||
+      (skillLevel('precision') >= 4 &&
+        skillLevel('criticalChance') + skillLevel('criticalDamages') >= 4);
+    const modo = isLoot ? 'LOOT' : isWar ? 'WAR' : 'ECO';
     const playerLevel = Number.isFinite(user.leveling?.level) ? user.leveling.level : null;
 
     let pillStatus = 'STANDBY';
@@ -225,6 +249,8 @@
       pillEndTime,
       pillRemainingMs,
       modo,
+      lastSkillsResetAt: user.dates?.lastSkillsResetAt || null,
+      resetCooldownDays,
       isCombatReady: healthVal > 0 && hungerVal > 0,
       combat
     };
@@ -232,9 +258,11 @@
 
   async function fetchUnitPlayers(unitId) {
     const now = Date.now();
-    const { members, failuresDetail } = await fetchUnitWithMembers(unitId);
+    const [{ members, failuresDetail }, resetCooldownDays] = await Promise.all([
+      fetchUnitWithMembers(unitId), getResetCooldownDays()
+    ]);
 
-    const players = members.map(u => formatPlayer(u, now));
+    const players = members.map(u => formatPlayer(u, now, resetCooldownDays));
     const total   = players.length + failuresDetail.length;
     const rateLimited = failuresDetail.some(f => f.isRateLimit);
 

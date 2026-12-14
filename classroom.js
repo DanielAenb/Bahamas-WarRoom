@@ -8,7 +8,7 @@
     'modo-war': {
       title: 'Modo War',
       type: 'image',
-      // Guía incluida en el repositorio.
+      // Enlace RAW de GitHub (reemplaza la rama y el hash si es necesario)
       src: 'guias/Guia%20War.png',
       // Fallback: enlace de Imgur (álbum, puede no funcionar como imagen directa)
       fallback: 'https://imgur.com/a/e92kqhP'
@@ -16,7 +16,7 @@
     'builds': {
       title: 'Builds',
       type: 'image',
-      // Guía incluida en el repositorio.
+      // Enlace RAW de GitHub
       src: 'guias/Guia%20Builds.png',
       // Fallback: enlace de Imgur
       fallback: 'https://imgur.com/a/8aUMcow'

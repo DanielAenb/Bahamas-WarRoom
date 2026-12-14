@@ -1,5 +1,5 @@
 /**
- * Bahamas WarRoom — Press-and-hold para capturas individuales.
+ * Bahamas WarRoom — Press-and-hold para abrir la ficha del jugador.
  * Expone window.WareraPress.
  *
  * Requiere init({ getPlayerById, copyPlayerCapture, holdMs }).
@@ -14,6 +14,8 @@
   let deps = null;
   let pressState = null;
   let holdSpinnerEl = null;
+  let playerMenuEl = null;
+  let suppressClickUntil = 0;
 
   function init(d) { deps = d; }
 
@@ -50,34 +52,36 @@
     window.addEventListener('scroll', cancelPress, { passive: true, capture: true });
 
     document.addEventListener('contextmenu', (e) => {
-      if (e.target.closest('[data-copy-player]')) e.preventDefault();
+      const card = e.target.closest('[data-copy-player]');
+      if (!card || e.target.closest('[data-status-trigger], .pill-badge')) return;
+      e.preventDefault();
+      cancelPress();
+      const player = deps.getPlayerById(card.dataset.copyPlayer);
+      if (player) openPlayerMenu(player, e.clientX, e.clientY);
     });
+
+    document.addEventListener('click', (e) => {
+      if (Date.now() < suppressClickUntil && e.target.closest('[data-copy-player]')) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        return;
+      }
+      if (playerMenuEl && !playerMenuEl.contains(e.target)) closePlayerMenu();
+    }, true);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closePlayerMenu();
+    });
+    window.addEventListener('scroll', closePlayerMenu, { passive: true, capture: true });
+    window.addEventListener('resize', closePlayerMenu, { passive: true });
   }
 
   function onPointerDown(e) {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
 
-    const avatar = e.target.closest('[data-avatar-player]');
-    if (avatar) {
-      e.preventDefault();
-      e.stopPropagation();
-
-      const id = avatar.dataset.avatarPlayer;
-      const player = deps.getPlayerById(id);
-      if (!player) return;
-
-      const card = avatar.closest('[data-copy-player]');
-      if (card) {
-        card.classList.add('capture-flash');
-        setTimeout(() => card.classList.remove('capture-flash'), 600);
-      }
-
-      deps.copyPlayerCapture(player);
-      return;
-    }
-
+    if (e.target.closest('[data-status-trigger], .pill-badge, .player-quick-menu')) return;
     const card = e.target.closest('[data-copy-player]');
     if (!card) return;
+    closePlayerMenu();
     startPress(card, e.clientX, e.clientY);
   }
 
@@ -116,9 +120,8 @@
       if (progress >= 1) {
         const p = pressState.player;
         cancelPress();
-        card.classList.add('capture-flash');
-        setTimeout(() => card.classList.remove('capture-flash'), 600);
-        deps.copyPlayerCapture(p);
+        suppressClickUntil = Date.now() + 450;
+        openPlayerMenu(p, x, y);
         return;
       }
       pressState.rafId = requestAnimationFrame(tick);
@@ -162,6 +165,92 @@
         if (ringEl) ringEl.style.strokeDashoffset = String(SPINNER_CIRCUMFERENCE);
       }
     }, 200);
+  }
+
+  function closePlayerMenu() {
+    if (!playerMenuEl) return;
+    playerMenuEl.remove();
+    playerMenuEl = null;
+  }
+
+  function cooldownInfo(player) {
+    const start = Date.parse(player.lastSkillsResetAt);
+    const days = Number(player.resetCooldownDays);
+    if (!Number.isFinite(start) || !Number.isFinite(days) || days <= 0) {
+      return { text: 'Cooldown sin fecha disponible', progress: 0, known: false };
+    }
+    const duration = days * 86400000;
+    const remaining = Math.max(0, start + duration - Date.now());
+    const progress = Math.max(0, Math.min(100, (Date.now() - start) / duration * 100));
+    if (!remaining) return { text: 'Reinicio disponible (estimado)', progress, known: true };
+    const totalHours = Math.ceil(remaining / 3600000);
+    const leftDays = Math.floor(totalHours / 24);
+    const leftHours = totalHours % 24;
+    return { text: `Faltan aprox. ${leftDays} d ${leftHours} h`, progress, known: true };
+  }
+
+  function openPlayerMenu(player, x, y) {
+    closePlayerMenu();
+    const menu = document.createElement('div');
+    menu.className = 'player-quick-menu';
+    menu.setAttribute('role', 'dialog');
+    menu.setAttribute('aria-label', `Ficha de ${player.name || 'jugador'}`);
+
+    const top = document.createElement('div');
+    top.className = 'player-quick-top';
+    const avatar = document.createElement('img');
+    avatar.className = 'player-quick-avatar';
+    avatar.alt = player.name || 'Jugador';
+    avatar.src = player.avatarUrl || '';
+    const identity = document.createElement('div');
+    identity.className = 'player-quick-identity';
+    const name = document.createElement('strong');
+    name.textContent = player.name || 'Jugador';
+    const level = document.createElement('span');
+    level.textContent = Number.isFinite(Number(player.level)) && Number(player.level) > 0
+      ? `Nivel ${Math.floor(Number(player.level))}` : 'Nivel sin datos';
+    identity.append(name, level);
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'player-quick-close';
+    close.setAttribute('aria-label', 'Cerrar ficha');
+    close.textContent = '×';
+    close.addEventListener('click', closePlayerMenu);
+    top.append(avatar, identity, close);
+
+    const cooldown = cooldownInfo(player);
+    const reset = document.createElement('div');
+    reset.className = 'player-quick-reset';
+    const resetLabel = document.createElement('span');
+    resetLabel.textContent = 'Reinicio de habilidades';
+    const resetTime = document.createElement('strong');
+    resetTime.textContent = cooldown.text;
+    const track = document.createElement('span');
+    track.className = 'player-quick-track';
+    const fill = document.createElement('span');
+    fill.style.width = `${cooldown.progress}%`;
+    track.append(fill);
+    reset.append(resetLabel, resetTime);
+    if (cooldown.known) reset.append(track);
+
+    const camera = document.createElement('button');
+    camera.type = 'button';
+    camera.className = 'player-quick-camera';
+    camera.setAttribute('aria-label', `Capturar ficha de ${player.name || 'jugador'}`);
+    camera.innerHTML = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4l1.5-2h7L17 7h4v12H3z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Capturar jugador</span>';
+    camera.addEventListener('click', () => {
+      closePlayerMenu();
+      deps.copyPlayerCapture(player);
+    });
+
+    menu.append(top, reset, camera);
+    document.body.append(menu);
+    playerMenuEl = menu;
+    const bounds = menu.getBoundingClientRect();
+    const left = Math.max(10, Math.min(x + 12, window.innerWidth - bounds.width - 10));
+    const topPx = Math.max(10, Math.min(y + 12, window.innerHeight - bounds.height - 10));
+    menu.style.left = `${left}px`;
+    menu.style.top = `${topPx}px`;
   }
 
   function isPressing() { return pressState !== null; }
