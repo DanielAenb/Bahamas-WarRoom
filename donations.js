@@ -405,7 +405,7 @@ function weekEnd(period) {
   if (period.endsAt) return Date.parse(period.endsAt);
   const start = Date.parse(period.scheduledFor || period.startedAt);
   const date = new Date(start);
-  date.setUTCHours(5, 0, 0, 0);
+  date.setUTCHours(0, 0, 0, 0);
   date.setUTCDate(date.getUTCDate() - (date.getUTCDay() + 6) % 7);
   if (date.getTime() <= start) date.setUTCDate(date.getUTCDate() + 7);
   return date.getTime();
@@ -425,7 +425,7 @@ function updateWeekTimeline() {
   $('weekRemaining').textContent = remaining ? 'Quedan ' + days + ' d ' + hours + ' h ' + minutes % 60 + ' min' : 'Esperando el nuevo corte semanal';
   $('weekEnds').textContent = 'Cierra ' + new Date(end).toLocaleString('es', { timeZone:'America/Caracas', weekday:'long', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) + ' · Caracas';
   dot.style.backgroundColor = remaining ? '#22c55e' : '#f59e0b';
-  dot.title = remaining ? 'Semana vigente hasta el lunes a la 1:00 a. m. de Caracas' : 'Semana finalizada; esperando el nuevo corte';
+  dot.title = remaining ? 'Semana vigente hasta el domingo a las 8:00 p. m. de Caracas' : 'Semana finalizada; esperando el nuevo corte';
   dot.setAttribute('aria-label', dot.title);
 }
 setInterval(updateWeekTimeline, 60000);
