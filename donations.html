@@ -8,7 +8,7 @@
   <link rel="icon" href="data:,">
   <title>Bahamas Donation Tracker</title>
   <link rel="stylesheet" href="styles.css?v=manual-8">
-  <link rel="stylesheet" href="donations.css?v=captures-2">
+  <link rel="stylesheet" href="donations.css?v=history-1">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <link rel="stylesheet" href="suite.css?v=4">
 </head>
@@ -24,14 +24,38 @@
       <button id="closeSidebar" class="modal-close" type="button" aria-label="Cerrar menú">✕</button>
     </div>
     <div class="sidebar-content">
-      <label for="token">Token administrativo</label>
-      <input id="token" class="modal-input" type="password" placeholder="Introduce tu token"
-             autocomplete="current-password" aria-describedby="token-help">
-      <button id="start" class="btn btn-danger" type="button" style="width:100%; margin-top:10px;">Iniciar semana</button>
+      <details id="adminSettings" class="sidebar-section">
+        <summary>Inicio manual de semana</summary>
+        <div class="sidebar-section-body">
+          <label for="token">Token administrativo</label>
+          <input id="token" class="modal-input" type="password" placeholder="Introduce tu token"
+                 autocomplete="current-password" aria-describedby="token-help">
+          <button id="start" class="btn btn-danger" type="button">Iniciar semana</button>
+          <p id="token-help">Corte automático cada domingo a las 8:00 p. m., hora de Caracas. Este botón permite iniciar una medición extraordinaria antes del próximo corte.</p>
+        </div>
+      </details>
+      <section class="sidebar-section history-settings" aria-labelledby="historySettingsTitle">
+        <h3 id="historySettingsTitle">Historial semanal</h3>
+        <p>Consulta las semanas cerradas y guarda la lista completa como imagen.</p>
+        <button id="openHistory" class="btn btn-primary" type="button">Ver historial</button>
+      </section>
       <div id="dates" class="settings-dates" aria-label="Fechas de medición"></div>
-      <p id="token-help">Corte automático cada domingo a las 8:00 p. m., hora de Caracas. Este botón permite iniciar una medición extraordinaria antes del próximo corte.</p>
     </div>
   </aside>
+
+  <dialog id="historyDialog" class="history-dialog" aria-labelledby="historyTitle">
+    <div class="history-dialog-header">
+      <div><span class="history-eyebrow">DONATION TRACKER</span><h2 id="historyTitle">Historial semanal</h2></div>
+      <button id="closeHistory" class="modal-close" type="button" aria-label="Cerrar historial">✕</button>
+    </div>
+    <div class="history-dialog-controls">
+      <label for="historyWeek">Semana cerrada</label>
+      <select id="historyWeek" class="modal-input" disabled></select>
+      <button id="captureHistory" class="btn btn-primary" type="button" disabled>Guardar imagen</button>
+    </div>
+    <p id="historyMessage" class="history-message" role="status" aria-live="polite">Selecciona una semana.</p>
+    <div id="historyContent" class="history-content"></div>
+  </dialog>
 
   <main class="app-container">
     <header class="header"><div class="brand">
@@ -81,7 +105,7 @@
 
   <div id="captureArea" class="capture-area"></div>
 
-  <script src="donations.js?v=avatars-2"></script>
+  <script src="donations.js?v=history-1"></script>
 <div id="appSwitcherOverlay" class="app-switcher-overlay" hidden></div>
 <div id="appSwitcherMenu" class="app-switcher-menu" role="dialog" aria-modal="true" aria-label="Herramientas Bahamas" hidden><button id="closeSwitcherBtn" class="app-switcher-close" aria-label="Cerrar menú">✖</button><div class="app-switcher-title">Bahamas</div><div class="app-switcher-actions"><button class="app-switcher-btn" data-target="warroom"><span class="tool-icon" aria-hidden="true">⚔</span><span>War Room</span></button><button class="app-switcher-btn" data-target="classroom"><span class="tool-icon" aria-hidden="true">✦</span><span>ClassRoom</span></button><button class="app-switcher-btn" data-target="admin"><span class="tool-icon" aria-hidden="true">⚙</span><span>Administración</span></button></div></div>
 <script src="suite-menu.js?v=2"></script>

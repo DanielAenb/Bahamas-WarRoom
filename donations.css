@@ -727,3 +727,85 @@ body.donations-simple {
 .donations-simple #weekProgress::-moz-progress-bar { background:#8794a7; }
 .donations-simple .simple-panel { border-color:#39383c; background:linear-gradient(145deg,#19191c,#131316 72%); }
 .donations-simple .week-timeline { padding-top:10px; border-top:1px solid #ffffff12; }
+
+/* Administración compacta e historial semanal. */
+.donations-simple .sidebar-content { overflow-y:auto; gap:14px; }
+.donations-simple .sidebar-section { display:block; padding:14px; border:1px solid #3a3539; border-radius:12px; background:#19181b; }
+.donations-simple .sidebar-section summary { color:#f2f0f0; font-size:.88rem; font-weight:750; cursor:pointer; }
+.donations-simple .sidebar-section summary::marker { color:#eba84b; }
+.donations-simple .sidebar-section-body { display:grid; gap:10px; padding-top:14px; }
+.donations-simple .sidebar-section-body #start,
+.donations-simple .history-settings #openHistory { width:100%; }
+.donations-simple .sidebar-section-body #token-help { margin:0; }
+.donations-simple .history-settings h3 { margin:0 0 5px; color:#f2f0f0; font-size:.9rem; }
+.donations-simple .history-settings p { margin:0 0 12px; }
+.donations-simple .settings-dates { margin-top:0; }
+
+.history-dialog { width:min(920px,calc(100vw - 24px)); max-height:calc(100dvh - 24px); padding:0; border:1px solid #454044; border-radius:16px; background:#131316; color:#f3f3f5; box-shadow:0 24px 80px #000d; }
+.history-dialog::backdrop { background:#050507d9; backdrop-filter:blur(5px); }
+.history-dialog-header { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:18px 22px; border-bottom:1px solid #353438; }
+.history-dialog-header h2 { margin:3px 0 0; font-size:1.35rem; }
+.history-eyebrow { color:#e8a643; font-size:.65rem; font-weight:850; letter-spacing:.14em; }
+.history-dialog-controls { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:10px; padding:15px 22px; }
+.history-dialog-controls label { color:#b9b7be; font-size:.78rem; font-weight:700; }
+.history-dialog-controls select { width:100%; min-width:0; }
+.history-dialog-controls button { white-space:nowrap; }
+.history-message { margin:0 22px 16px; padding:12px 14px; border:1px solid #3b3b42; border-radius:9px; background:#202026; color:#bfc3cb; font-size:.82rem; }
+.history-message[data-kind="error"] { border-color:#a83d45; background:#321d23; color:#ffb7bd; }
+.history-message[hidden] { display:none; }
+.history-content { max-height:calc(100dvh - 205px); overflow:auto; padding:0 22px 22px; }
+.history-sheet { width:100%; box-sizing:border-box; padding:22px; border:1px solid #3b383a; border-radius:14px; background:#131316; color:#f3f3f5; font-family:Geist,'Segoe UI',Arial,sans-serif; }
+.history-sheet-head { display:flex; align-items:end; justify-content:space-between; gap:12px; padding-bottom:16px; border-bottom:1px solid #38363b; }
+.history-sheet-head h2 { margin:4px 0 0; font-size:1.45rem; }
+.history-period { color:#aeb0bb; font-size:.75rem; text-align:right; }
+.history-overview { display:flex; flex-wrap:wrap; gap:7px; margin:14px 0; }
+.history-overview span,.history-overview strong { padding:6px 10px; border:1px solid #39353a; border-radius:99px; background:#1d1b1e; color:#bfc0c9; font-size:.7rem; }
+.history-overview strong { color:#f0ad52; }
+.history-rows { display:grid; gap:5px; }
+.history-row { display:grid; grid-template-columns:55px minmax(0,1fr) 82px 64px 102px; align-items:center; gap:10px; min-height:49px; padding:6px 10px; border:1px solid #333239; border-radius:8px; background:#19191c; font-size:.76rem; }
+.history-row-head { min-height:0; border:0; background:transparent; color:#8f939f; font-size:.65rem; font-weight:750; text-transform:uppercase; letter-spacing:.05em; }
+.history-row-head span:nth-child(n+3) { text-align:right; }
+.history-player { display:flex; align-items:center; gap:8px; min-width:0; }
+.history-player .capture-avatar { width:30px; height:30px; }
+.history-player-names { display:grid; gap:2px; min-width:0; }
+.history-player-names strong { overflow-wrap:anywhere; }
+.history-player-names small { color:#a6a9b5; font-size:.62rem; text-transform:uppercase; }
+.history-rank { color:#c7a16e; }
+.history-country,.history-mu,.history-state { text-align:right; }
+.history-country { color:#f3bd71; }
+.history-mu { color:#86b5f3; }
+.history-state { color:#e19b9b; font-size:.65rem; }
+.history-done .history-state { color:#8bd9a9; }
+.history-sheet-footer { margin-top:16px; padding-top:12px; border-top:1px solid #38363b; color:#9da1ac; font-size:.68rem; }
+.capture-area .history-export { width:800px; border-radius:0; }
+@media(max-width:620px) {
+  .history-dialog { width:100vw; max-width:100vw; height:100dvh; max-height:100dvh; border:0; border-radius:0; }
+  .history-dialog-header { padding:16px; }
+  .history-dialog-controls { grid-template-columns:1fr; padding:14px 16px; }
+  .history-content { max-height:calc(100dvh - 220px); padding:0 12px 18px; }
+  .history-message { margin:0 16px 14px; }
+  .history-sheet { padding:14px 10px; }
+  .history-sheet-head { align-items:start; flex-direction:column; gap:5px; }
+  .history-period { text-align:left; }
+  .history-row-head { display:none; }
+  .history-row { grid-template-columns:32px minmax(0,1fr) auto; gap:2px 7px; padding:8px; }
+  .history-rank { grid-row:1 / 3; }
+  .history-player { grid-column:2; grid-row:1 / 3; }
+  .history-country { grid-column:3; grid-row:1; }
+  .history-country::after { content:' país'; color:#aaa4a7; font-size:.59rem; }
+  .history-mu { grid-column:3; grid-row:2; font-size:.68rem; }
+  .history-mu::before { content:'UM '; }
+  .history-state { grid-column:2 / -1; grid-row:3; text-align:left; }
+}
+.capture-area .history-export .history-sheet-head { flex-direction:row; align-items:end; }
+.capture-area .history-export .history-period { text-align:right; }
+.capture-area .history-export .history-row-head { display:grid; }
+.capture-area .history-export .history-row { grid-template-columns:55px minmax(0,1fr) 82px 64px 102px; gap:10px; padding:6px 10px; }
+.capture-area .history-export .history-rank,
+.capture-area .history-export .history-player,
+.capture-area .history-export .history-country,
+.capture-area .history-export .history-mu,
+.capture-area .history-export .history-state { grid-column:auto; grid-row:auto; }
+.capture-area .history-export .history-country::after,
+.capture-area .history-export .history-mu::before { content:none; }
+.capture-area .history-export .history-state { text-align:right; }

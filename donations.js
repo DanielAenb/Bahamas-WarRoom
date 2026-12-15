@@ -69,7 +69,7 @@ document.addEventListener('keydown', event => { if (event.key === 'Escape') clos
 function getToken() { return $('token').value.trim(); }
 function persistToken() { try { sessionStorage.setItem(TOKEN_KEY, getToken()); } catch {} }
 function restoreToken() { try { const t = sessionStorage.getItem(TOKEN_KEY); if (t) $('token').value = t; } catch {} }
-function openSettings() { toggleSidebar(true); $('token').focus(); }
+function openSettings() { toggleSidebar(true); $('adminSettings').open = true; $('token').focus(); }
 function setBusy(isBusy) {
   busy = isBusy;
   $('donationsRefreshLabel').textContent = isBusy ? 'Actualizando…' : '↻ Actualizar donaciones';
@@ -88,6 +88,122 @@ async function request(path, body) {
   if (!response.ok || !result.success) throw Error(result.error || 'No se completó la operación');
   return result;
 }
+
+// --- Historial de semanas cerradas ---
+let selectedHistory = null;
+let historyLoadId = 0;
+const historyDate = value => new Date(value).toLocaleString('es', {
+  timeZone: 'America/Caracas', day: 'numeric', month: 'long', year: 'numeric',
+  hour: '2-digit', minute: '2-digit'
+});
+function historyMessage(message, error = false) {
+  $('historyMessage').textContent = message;
+  $('historyMessage').dataset.kind = error ? 'error' : 'info';
+  $('historyMessage').hidden = !message;
+}
+function historySheet(week) {
+  const sheet = element('section', 'history-sheet');
+  const head = element('div', 'history-sheet-head');
+  const title = element('div');
+  title.append(element('span', 'history-eyebrow', 'BAHAMAS · DONACIONES'), element('h2', '', 'Semana cerrada'));
+  head.append(title, element('span', 'history-period', historyDate(week.closedAt) + ' · Caracas'));
+  sheet.append(head);
+  const stats = [...week.stats].sort((a, b) => a.rank - b.rank);
+  const totalCountry = stats.reduce((sum, player) => sum + (Number(player.countryDonated) || 0), 0);
+  const completed = stats.filter(player => (Number(player.countryDonated) || 0) >= (week.goalCountry || 70)).length;
+  const overview = element('div', 'history-overview');
+  overview.append(element('span', '', `${stats.length} miembros`), element('span', '', `${completed} cumplieron la meta`), element('strong', '', `${number(totalCountry)} al país`));
+  sheet.append(overview);
+  const headings = element('div', 'history-row history-row-head');
+  ['Puesto', 'Jugador / unidad', 'País', 'UM', 'Estado'].forEach(label => headings.append(element('span', '', label)));
+  sheet.append(headings);
+  const list = element('div', 'history-rows');
+  for (const player of stats) {
+    const country = Number(player.countryDonated) || 0;
+    const mu = Number(player.muDonated) || 0;
+    const clan = getClanName(player.muId, week.units || {});
+    const row = element('div', 'history-row' + (country >= (week.goalCountry || 70) ? ' history-done' : ' history-pending'));
+    const identity = element('div', 'history-player');
+    const names = element('div', 'history-player-names');
+    names.append(element('strong', '', player.name || 'Sin nombre'), element('small', '', clan));
+    identity.append(playerAvatar(player, 'capture-avatar'), names);
+    row.append(element('strong', 'history-rank', '#' + player.rank), identity,
+      element('strong', 'history-country', number(country)), element('span', 'history-mu', number(mu)),
+      element('span', 'history-state', country >= (week.goalCountry || 70) ? 'Meta cumplida' : 'Pendiente'));
+    list.append(row);
+  }
+  sheet.append(list);
+  const footer = element('div', 'history-sheet-footer', `Medición final: ${historyDate(week.measuredAt)} · Meta: ${number(week.goalCountry || 70)} al país`);
+  sheet.append(footer);
+  return sheet;
+}
+async function loadHistoryWeek(id) {
+  const loadId = ++historyLoadId;
+  selectedHistory = null;
+  $('captureHistory').disabled = true;
+  $('historyContent').replaceChildren();
+  historyMessage('Cargando semana…');
+  try {
+    const result = await request('/api/history/' + encodeURIComponent(id));
+    if (loadId !== historyLoadId) return;
+    if (!result.week || !Array.isArray(result.week.stats)) throw Error('El historial recibido está incompleto.');
+    selectedHistory = result.week;
+    $('historyContent').append(historySheet(result.week));
+    $('captureHistory').disabled = false;
+    historyMessage('');
+  } catch (error) { if (loadId === historyLoadId) historyMessage('No se pudo cargar la semana: ' + error.message, true); }
+}
+$('openHistory').onclick = async () => {
+  toggleSidebar(false);
+  $('historyDialog').showModal();
+  $('historyWeek').disabled = true;
+  $('captureHistory').disabled = true;
+  $('historyContent').replaceChildren();
+  historyMessage('Buscando semanas cerradas…');
+  try {
+    const result = await request('/api/history');
+    const select = $('historyWeek');
+    select.replaceChildren();
+    for (const week of result.weeks || []) {
+      const option = document.createElement('option');
+      option.value = week.id;
+      option.textContent = `${historyDate(week.closedAt)} · ${week.members} miembros`;
+      select.append(option);
+    }
+    if (!select.options.length) { historyMessage('Aún no hay semanas cerradas. El primer registro aparecerá después del corte del domingo.'); return; }
+    select.disabled = false;
+    await loadHistoryWeek(select.value);
+  } catch (error) { historyMessage('No se pudo consultar el historial: ' + error.message, true); }
+};
+$('historyWeek').onchange = () => loadHistoryWeek($('historyWeek').value);
+$('closeHistory').onclick = () => $('historyDialog').close();
+$('historyDialog').onclick = event => { if (event.target === $('historyDialog')) $('historyDialog').close(); };
+$('captureHistory').onclick = async () => {
+  if (!selectedHistory) return;
+  if (typeof html2canvas !== 'function') { historyMessage('No se cargó la herramienta de capturas. Recarga la página e inténtalo de nuevo.', true); return; }
+  const week = selectedHistory;
+  const button = $('captureHistory');
+  button.disabled = true;
+  button.textContent = 'Preparando imagen…';
+  const area = $('captureArea');
+  const sheet = historySheet(week);
+  sheet.classList.add('history-export');
+  area.replaceChildren(sheet);
+  try {
+    await waitForCaptureImages(sheet);
+    const canvas = await html2canvas(sheet, { backgroundColor: '#131316', useCORS: true, imageTimeout: 5000, scale: 2 });
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    if (!blob) throw Error('No se pudo crear el archivo PNG.');
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'Historial_Donaciones_' + week.closedAt.slice(0, 10) + '.png';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    historyMessage('Imagen guardada.');
+  } catch (error) { historyMessage('No se pudo guardar la imagen: ' + error.message, true); }
+  finally { area.replaceChildren(); button.textContent = 'Guardar imagen'; button.disabled = !selectedHistory; }
+};
 
 // --- UI de la tabla ---
 function progressCell(value, ready, target, label) {
