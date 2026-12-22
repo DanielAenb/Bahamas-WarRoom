@@ -1909,6 +1909,20 @@ input:checked + .slider.damage-slider-secondary {
 .tarjeta-usuario.tired { border-left-color: #f97316; }
 .mini-card.tired       { border-left-color: #f97316; }
 
+/* Las fichas se ajustan al ancho disponible; el desplazamiento horizontal queda para la tabla. */
+#usersContainer:has(> .vista-tarjetas),
+#usersContainer:has(> .vista-compacta) { overflow-x: clip; }
+.vista-tarjetas,
+.vista-compacta { min-width: 0; }
+.tarjeta-usuario { min-width: 0; }
+.tarjeta-usuario .player-info,
+.tarjeta-usuario .status-row { min-width: 0; }
+.tarjeta-usuario .status-row { flex-wrap: wrap; }
+.tarjeta-usuario .modo-badge { flex: none; }
+@media (max-width: 768px) {
+  .vista-tarjetas { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* La tabla no tiene borde lateral — sin reglas para .tr-tired */
 
 @media (prefers-reduced-motion: reduce) {

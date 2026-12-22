@@ -809,3 +809,18 @@ body.donations-simple {
 .capture-area .history-export .history-country::after,
 .capture-area .history-export .history-mu::before { content:none; }
 .capture-area .history-export .history-state { text-align:right; }
+
+/* Balance semanal de donaciones a las unidades. */
+.donations-simple .mu-balance h3 { margin:0 0 4px; color:#f4f2f2; font-size:.93rem; }
+.donations-simple .mu-balance > p { margin:0 0 11px; }
+.donations-simple .mu-balance-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.donations-simple .mu-balance-card { display:grid; gap:5px; min-width:0; padding:12px 10px; border:1px solid #3b3941; border-radius:10px; background:#202026; }
+.donations-simple .mu-balance-card span { color:#c5c5cf; font-size:.72rem; font-weight:750; }
+.donations-simple .mu-balance-card strong { color:#f2b65f; font-size:1.4rem; line-height:1; font-variant-numeric:tabular-nums; }
+.donations-simple .mu-balance-card small { color:#9fa5b2; font-size:.65rem; }
+.donations-simple .mu-balance .mu-balance-note { margin:10px 0 0; color:#dfa66b; }
+
+/* La foto debe quedar dentro de su círculo también en la vista y el PNG del historial. */
+.history-sheet .history-player .capture-avatar { position:relative; display:block; flex:0 0 30px; width:30px; height:30px; min-width:30px; max-width:30px; min-height:30px; max-height:30px; overflow:hidden; border-radius:50%; box-sizing:border-box; line-height:28px; text-align:center; }
+.history-sheet .history-player .capture-avatar img { position:absolute; inset:0; display:block; width:100% !important; height:100% !important; max-width:100%; max-height:100%; object-fit:cover; object-position:center; border-radius:50%; }
+.donations-simple .week-labels { justify-content:center; text-align:center; }

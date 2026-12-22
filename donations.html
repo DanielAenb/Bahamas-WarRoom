@@ -8,7 +8,7 @@
   <link rel="icon" href="data:,">
   <title>Bahamas Donation Tracker</title>
   <link rel="stylesheet" href="styles.css?v=manual-8">
-  <link rel="stylesheet" href="donations.css?v=history-1">
+  <link rel="stylesheet" href="donations.css?v=history-2">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <link rel="stylesheet" href="suite.css?v=4">
 </head>
@@ -24,6 +24,15 @@
       <button id="closeSidebar" class="modal-close" type="button" aria-label="Cerrar menú">✕</button>
     </div>
     <div class="sidebar-content">
+      <section class="sidebar-section mu-balance" aria-labelledby="muBalanceTitle">
+        <h3 id="muBalanceTitle">Donaciones a las UM</h3>
+        <p>Balance de la semana según la unidad de cada jugador.</p>
+        <div class="mu-balance-grid">
+          <div class="mu-balance-card"><span>Uchiha</span><strong id="uchihaMuTotal">—</strong><small id="uchihaMuDonors">Sin datos</small></div>
+          <div class="mu-balance-card"><span>Akatsuki</span><strong id="akatsukiMuTotal">—</strong><small id="akatsukiMuDonors">Sin datos</small></div>
+        </div>
+        <p class="mu-balance-note">Estas donaciones no suman a la meta del país.</p>
+      </section>
       <details id="adminSettings" class="sidebar-section">
         <summary>Inicio manual de semana</summary>
         <div class="sidebar-section-body">
@@ -81,7 +90,7 @@
       <div class="simple-summary">
         <strong id="summary">Cargando miembros…</strong>
       </div>
-      <div class="week-timeline" id="weekTimeline" hidden><div class="week-labels"><strong id="weekRemaining"></strong><span id="weekEnds"></span></div><progress id="weekProgress" max="100" value="0" aria-label="Tiempo transcurrido de la semana"></progress></div>
+      <div class="week-timeline" id="weekTimeline" hidden><div class="week-labels"><strong id="weekRemaining"></strong></div><progress id="weekProgress" max="100" value="0" aria-label="Tiempo transcurrido de la semana"></progress></div>
       <div class="view-switch" role="group" aria-label="Vista de donaciones"><button id="listView" type="button" aria-pressed="true">Lista</button><button id="gridView" type="button" aria-pressed="false">Cuadrícula</button></div>
       <p id="status" class="status-banner" role="status" aria-live="polite" hidden></p>
     </section>
@@ -105,7 +114,7 @@
 
   <div id="captureArea" class="capture-area"></div>
 
-  <script src="donations.js?v=history-1"></script>
+  <script src="donations.js?v=history-2"></script>
 <div id="appSwitcherOverlay" class="app-switcher-overlay" hidden></div>
 <div id="appSwitcherMenu" class="app-switcher-menu" role="dialog" aria-modal="true" aria-label="Herramientas Bahamas" hidden><button id="closeSwitcherBtn" class="app-switcher-close" aria-label="Cerrar menú">✖</button><div class="app-switcher-title">Bahamas</div><div class="app-switcher-actions"><button class="app-switcher-btn" data-target="warroom"><span class="tool-icon" aria-hidden="true">⚔</span><span>War Room</span></button><button class="app-switcher-btn" data-target="classroom"><span class="tool-icon" aria-hidden="true">✦</span><span>ClassRoom</span></button><button class="app-switcher-btn" data-target="admin"><span class="tool-icon" aria-hidden="true">⚙</span><span>Administración</span></button></div></div>
 <script src="suite-menu.js?v=2"></script>

@@ -269,6 +269,18 @@ function getClanName(muId, units) {
   if (muId === units.Akatsuki) return 'Akatsuki';
   return 'Desconocido';
 }
+function renderMuBalance() {
+  const units = data?.config?.units;
+  for (const [name, prefix] of [['Uchiha', 'uchiha'], ['Akatsuki', 'akatsuki']]) {
+    const players = data?.period && units?.[name]
+      ? data.stats.filter(player => player.muId === units[name]) : [];
+    const donated = players.reduce((sum, player) => sum + (Number(player.muDonated) || 0), 0);
+    const donors = players.filter(player => (Number(player.muDonated) || 0) > 0).length;
+    $(prefix + 'MuTotal').textContent = data?.period ? number(donated) : '—';
+    $(prefix + 'MuDonors').textContent = data?.period
+      ? `${donors} ${donors === 1 ? 'donante' : 'donantes'}` : 'Sin semana activa';
+  }
+}
 
 function setView(mode) {
   viewMode = mode;
@@ -285,6 +297,7 @@ setView(viewMode);
 function render() {
   updateWeekTimeline();
   if (!data) return;
+  renderMuBalance();
   if (!data.period) {
     $('rows').replaceChildren();
     const tr = element('tr'), td = element('td', 'empty-state-row',
@@ -539,7 +552,6 @@ function updateWeekTimeline() {
   const minutes = Math.ceil(remaining / 60000);
   const days = Math.floor(minutes / 1440), hours = Math.floor(minutes % 1440 / 60);
   $('weekRemaining').textContent = remaining ? 'Quedan ' + days + ' d ' + hours + ' h ' + minutes % 60 + ' min' : 'Esperando el nuevo corte semanal';
-  $('weekEnds').textContent = 'Cierra ' + new Date(end).toLocaleString('es', { timeZone:'America/Caracas', weekday:'long', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) + ' · Caracas';
   dot.style.backgroundColor = remaining ? '#22c55e' : '#f59e0b';
   dot.title = remaining ? 'Semana vigente hasta el domingo a las 8:00 p. m. de Caracas' : 'Semana finalizada; esperando el nuevo corte';
   dot.setAttribute('aria-label', dot.title);
