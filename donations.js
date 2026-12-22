@@ -5,6 +5,15 @@ const TOKEN_KEY = 'bahamas.donations.token';
 const REFRESH_AFTER_MS = 6 * 60 * 60 * 1000;
 let data = null, busy = false;
 let viewMode = localStorage.getItem('bahamas.donations.view') === 'grid' ? 'grid' : 'list';
+let complexMode = localStorage.getItem('bahamas.donations.mode') === 'complex';
+$('complexMode').checked = complexMode;
+$('complexMode').onchange = () => {
+  complexMode = $('complexMode').checked;
+  localStorage.setItem('bahamas.donations.mode', complexMode ? 'complex' : 'basic');
+  render();
+};
+const donatedTotal = player => (Number(player.countryDonated) || 0) + (Number(player.muDonated) || 0);
+const donationOrder = (a, b) => donatedTotal(b) - donatedTotal(a) || (a.name || '').localeCompare(b.name || '', 'es');
 
 // Permite que una publicación parcial (HTML anterior + JS nuevo) siga funcionando.
 if (!$('captureMenuTrigger') && $('captureTop5')) {
@@ -17,9 +26,9 @@ if (!$('captureMenuTrigger') && $('captureTop5')) {
   oldCamera.setAttribute('aria-haspopup', 'menu');
   oldCamera.setAttribute('aria-expanded', 'false');
   const menu = document.createElement('div'); menu.id = 'captureMenu'; menu.className = 'capture-menu'; menu.hidden = true; menu.setAttribute('role', 'menu');
-  const top = document.createElement('button'); top.id = 'captureTop5'; top.type = 'button'; top.textContent = 'Top 5 del país'; menu.append(top);
+  const top = document.createElement('button'); top.id = 'captureTop5'; top.type = 'button'; top.textContent = 'Top 5 total'; menu.append(top);
   const pending = $('capturePending'); if (pending) { pending.textContent = 'Todos los pendientes'; menu.append(pending); }
-  const under10 = document.createElement('button'); under10.id = 'captureUnder10'; under10.type = 'button'; under10.textContent = 'Menos de 10 al país'; menu.append(under10);
+  const under10 = document.createElement('button'); under10.id = 'captureUnder10'; under10.type = 'button'; under10.textContent = 'Menos de 10 en total'; menu.append(under10);
   wrap.append(menu);
   const switcher = document.querySelector('.view-switch'); const panel = document.querySelector('.simple-panel');
   if (switcher && panel) panel.append(switcher);
@@ -89,6 +98,46 @@ async function request(path, body) {
   return result;
 }
 
+let top5PreviewUrl = null;
+async function top5AdminRequest(path, method = 'GET', image = false) {
+  if (!getToken()) throw Error('Introduce el token administrativo de Donaciones.');
+  const response = await fetch(API + path, { method, headers: { 'X-Admin-Token': getToken() }, cache: 'no-store', signal: AbortSignal.timeout(30000) });
+  if (image && response.ok) return response.blob();
+  const result = await response.json();
+  if (!response.ok || !result.success) throw Error(result.error || 'No se completó la operación.');
+  return result;
+}
+$('previewTop5').onclick = async () => {
+  const button = $('previewTop5');
+  button.disabled = true;
+  $('sendTestTop5').disabled = true;
+  $('top5TestStatus').textContent = 'Generando vista previa…';
+  try {
+    persistToken();
+    const preview = await top5AdminRequest('/api/top5-preview');
+    const image = await top5AdminRequest('/api/top5-preview.png', 'GET', true);
+    if (top5PreviewUrl) URL.revokeObjectURL(top5PreviewUrl);
+    top5PreviewUrl = URL.createObjectURL(image);
+    $('top5TestText').textContent = preview.content;
+    $('top5TestText').hidden = false;
+    $('top5TestImage').src = top5PreviewUrl;
+    $('top5TestImage').hidden = false;
+    $('sendTestTop5').disabled = !preview.ready;
+    $('top5TestStatus').textContent = preview.ready ? 'Destino de prueba: ' + preview.testChannelId + '. Vista previa basada en la medición actual.' : 'Vista previa lista. Configura un canal de pruebas distinto del oficial y el token del bot en Administración para enviarla.';
+  } catch (error) { $('top5TestStatus').textContent = error.message; }
+  finally { button.disabled = false; }
+};
+$('sendTestTop5').onclick = async () => {
+  const button = $('sendTestTop5');
+  button.disabled = true;
+  $('top5TestStatus').textContent = 'Enviando al canal de pruebas…';
+  try {
+    const result = await top5AdminRequest('/api/top5-test', 'POST');
+    $('top5TestStatus').textContent = result.message;
+  } catch (error) { $('top5TestStatus').textContent = error.message; }
+  finally { button.disabled = false; }
+};
+
 // --- Historial de semanas cerradas ---
 let selectedHistory = null;
 let historyLoadId = 0;
@@ -108,32 +157,32 @@ function historySheet(week) {
   title.append(element('span', 'history-eyebrow', 'BAHAMAS · DONACIONES'), element('h2', '', 'Semana cerrada'));
   head.append(title, element('span', 'history-period', historyDate(week.closedAt) + ' · Caracas'));
   sheet.append(head);
-  const stats = [...week.stats].sort((a, b) => a.rank - b.rank);
-  const totalCountry = stats.reduce((sum, player) => sum + (Number(player.countryDonated) || 0), 0);
-  const completed = stats.filter(player => (Number(player.countryDonated) || 0) >= (week.goalCountry || 70)).length;
+  const stats = [...week.stats].sort(donationOrder);
+  const totalDonated = stats.reduce((sum, player) => sum + donatedTotal(player), 0);
+  const completed = stats.filter(player => donatedTotal(player) >= (week.goalCountry || 70)).length;
   const overview = element('div', 'history-overview');
-  overview.append(element('span', '', `${stats.length} miembros`), element('span', '', `${completed} cumplieron la meta`), element('strong', '', `${number(totalCountry)} al país`));
+  overview.append(element('span', '', `${stats.length} miembros`), element('span', '', `${completed} cumplieron la meta`), element('strong', '', `${number(totalDonated)} en total`));
   sheet.append(overview);
   const headings = element('div', 'history-row history-row-head');
-  ['Puesto', 'Jugador / unidad', 'País', 'UM', 'Estado'].forEach(label => headings.append(element('span', '', label)));
+  ['Puesto', 'Jugador / unidad', 'Total', 'País', 'UM', 'Estado'].forEach(label => headings.append(element('span', '', label)));
   sheet.append(headings);
   const list = element('div', 'history-rows');
-  for (const player of stats) {
+  for (const [index, player] of stats.entries()) {
     const country = Number(player.countryDonated) || 0;
     const mu = Number(player.muDonated) || 0;
     const clan = getClanName(player.muId, week.units || {});
-    const row = element('div', 'history-row' + (country >= (week.goalCountry || 70) ? ' history-done' : ' history-pending'));
+    const row = element('div', 'history-row' + (country + mu >= (week.goalCountry || 70) ? ' history-done' : ' history-pending'));
     const identity = element('div', 'history-player');
     const names = element('div', 'history-player-names');
     names.append(element('strong', '', player.name || 'Sin nombre'), element('small', '', clan));
     identity.append(playerAvatar(player, 'capture-avatar'), names);
-    row.append(element('strong', 'history-rank', '#' + player.rank), identity,
-      element('strong', 'history-country', number(country)), element('span', 'history-mu', number(mu)),
-      element('span', 'history-state', country >= (week.goalCountry || 70) ? 'Meta cumplida' : 'Pendiente'));
+    row.append(element('strong', 'history-rank', '#' + (index + 1)), identity,
+      element('strong', 'history-total', number(country + mu)), element('span', 'history-country', number(country)), element('span', 'history-mu', number(mu)),
+      element('span', 'history-state', country + mu >= (week.goalCountry || 70) ? 'Meta cumplida' : 'Pendiente'));
     list.append(row);
   }
   sheet.append(list);
-  const footer = element('div', 'history-sheet-footer', `Medición final: ${historyDate(week.measuredAt)} · Meta: ${number(week.goalCountry || 70)} al país`);
+  const footer = element('div', 'history-sheet-footer', `Medición final: ${historyDate(week.measuredAt)} · Meta: ${number(week.goalCountry || 70)} en total (país + UM)`);
   sheet.append(footer);
   return sheet;
 }
@@ -221,14 +270,14 @@ function progressCell(value, ready, target, label) {
   track.setAttribute('aria-valuetext', ready ? `${number(value)} de 70` : 'Sin base');
   track.append(fill);
   const heading = element('div', 'progress-heading');
-  heading.append(element('span', '', 'País · meta 70'), element('strong', '', ready ? number(value) + ' / 70' : 'Sin base'));
+  heading.append(element('span', '', target), element('strong', '', ready ? number(value) + (target === 'Total · meta 70' ? ' / 70' : '') : 'Sin base'));
   wrapper.append(heading, track);
   td.append(wrapper); return td;
 }
 
 function missingText(b) {
   const remaining = Math.max(0, 70 - b);
-  return remaining > 0 ? `Falta País: ${number(remaining)}` : '';
+  return remaining > 0 ? `Faltan ${number(remaining)} para la meta` : '';
 }
 
 function captureAvatarUrl(value) {
@@ -309,9 +358,8 @@ function render() {
     controls(); return;
   }
   
-  const rows = data.stats
-    .map(p => ({ ...p, countryDonated: Number(p.countryDonated) || 0 }))
-    .sort((a, b) => b.countryDonated - a.countryDonated);
+  const rows = [...data.stats].sort(donationOrder);
+  $('donationColumnTitle').innerHTML = complexMode ? 'Donaciones <span>país + UM</span>' : 'Total donado <span> / 70</span>';
 
   $('rows').replaceChildren();
   $('donationsGrid').replaceChildren();
@@ -323,7 +371,8 @@ function render() {
     const ready = player.baselineReady === true;
     const b = Number(player.countryDonated) || 0;
     const mu = Number(player.muDonated) || 0;
-    const complete = ready && b >= 70;
+    const total = b + mu;
+    const complete = ready && total >= 70;
     const rankClass = i < 5 ? `top-donor top-donor-${i + 1}`
       : i >= rows.length - 10 && !complete ? `bottom-donor bottom-donor-${rows.length - i}` : '';
     tr.className = rankClass;
@@ -355,17 +404,17 @@ function render() {
     stateCell.append(element('span', 'pill-badge ' + (!ready ? 'standby' : complete ? 'buff' : 'debuff'),
       !ready ? 'Sin base' : complete ? 'Completado' : 'Pendiente'));
     if (ready && !complete) {
-      const text = missingText(b);
+      const text = missingText(total);
       if (text) stateCell.append(element('small', 'simple-remaining', text));
     }
 
-    const donationCell = progressCell(b, ready, 'al país', 'Donado al país');
+    const donationCell = progressCell(complexMode ? b : total, ready, complexMode ? 'País' : 'Total · meta 70', 'Donaciones');
     const muLine = element('div', 'mu-contribution');
     const muBar = element('span', 'mu-contribution-bar');
     const muFill = element('span'); muFill.style.width = `${Math.min(100, Math.max(0, mu / 70 * 100))}%`;
     muBar.append(muFill);
-    muLine.append(muBar, element('small', '', `UM ${number(mu)} · Total ${number(b + mu)}`));
-    donationCell.querySelector('.progress-wrapper').append(muLine);
+    muLine.append(muBar, element('small', '', `UM ${number(mu)} · Total ${number(total)} / 70`));
+    if (complexMode) donationCell.querySelector('.progress-wrapper').append(muLine);
     tr.append(nameCell, donationCell, stateCell);
     $('rows').append(tr);
     const card = element('article', 'donation-card ' + (complete ? 'is-complete' : 'is-pending') + (rankClass ? ' ' + rankClass : ''));
@@ -375,14 +424,16 @@ function render() {
     cardIdentity.append(playerAvatar(player), cardName);
     cardHead.append(cardIdentity, element('span', `clan-badge ${clan.toLowerCase()}`, clan));
     const cardAmount = element('div', 'donation-card-amount');
-    cardAmount.append(element('strong', '', number(b)), element('span', '', ' / 70 al país'));
+    cardAmount.append(element('strong', '', number(complexMode ? b : total)), element('span', '', complexMode ? ` al país · Total ${number(total)} / 70` : ' / 70 en total'));
     const cardTrack = element('div', 'donation-card-track');
-    const cardFill = element('span'); cardFill.style.width = `${Math.min(100, Math.max(0, b / 70 * 100))}%`;
+    const cardFill = element('span'); cardFill.style.width = `${Math.min(100, Math.max(0, (complexMode ? b : total) / 70 * 100))}%`;
     cardTrack.append(cardFill);
     const cardMuTrack = element('div', 'donation-card-mu-track');
     const cardMuFill = element('span'); cardMuFill.style.width = `${Math.min(100, Math.max(0, mu / 70 * 100))}%`;
     cardMuTrack.append(cardMuFill);
-    card.append(cardHead, cardAmount, cardTrack, cardMuTrack, element('small', '', `UM ${number(mu)} · Total ${number(b + mu)}`), element('small', '', complete ? 'Objetivo cumplido' : `Faltan ${number(Math.max(0, 70 - b))} al país`));
+    card.append(cardHead, cardAmount, cardTrack);
+    if (complexMode) card.append(cardMuTrack, element('small', '', `UM ${number(mu)} · Total ${number(total)} / 70`));
+    card.append(element('small', '', complete ? 'Objetivo cumplido' : `Faltan ${number(Math.max(0, 70 - total))} para la meta`));
     if (i < 5) card.append(element('span', 'grid-rank-number', `#${i + 1}`));
     $('donationsGrid').append(card);
   }
@@ -417,15 +468,15 @@ async function run(start, { automatic = false } = {}) {
   if (!data) { status('Recarga la página para consultar el estado antes de continuar.', 'error'); return; }
   if (!start && !data.period) { status('La primera semana debe iniciarse desde Administración.', 'error'); return; }
   if (start && !getToken()) { status('Introduce tu token administrativo.', 'error'); openSettings(); return; }
-  if (start && !automatic && !confirm('El progreso semanal al país comenzará desde cero a partir de la lectura actual. ¿Iniciar una nueva semana?')) return;
+  if (start && !automatic && !confirm('El progreso semanal de país y UM comenzará desde cero a partir de la lectura actual. ¿Iniciar una nueva semana?')) return;
 
   const requestId = start ? crypto.randomUUID() : null;
   const expectedPeriodId = data.period?.id ?? null;
   setBusy(true);
   try {
     status(start
-      ? 'Consultando miembros y donaciones al país…'
-      : 'Actualizando donaciones al país…');
+      ? 'Consultando miembros y donaciones de país y UM…'
+      : 'Actualizando donaciones de país y UM…');
     if (start) persistToken();
     const result = await request(
       start ? '/start-week' : '/refresh',
@@ -450,8 +501,8 @@ $('captureTop5').onclick = async () => {
   if (!data?.period || busy) return;
   
   const top5 = data.stats
-    .map(p => ({ ...p, totalDonated: Number(p.countryDonated) || 0 }))
-    .sort((a, b) => b.totalDonated - a.totalDonated)
+    .map(p => ({ ...p, totalDonated: donatedTotal(p) }))
+    .sort(donationOrder)
     .slice(0, 5);
 
   if (!top5.length) {
@@ -471,7 +522,7 @@ $('captureTop5').onclick = async () => {
     <div class="capture-card">
       <div class="capture-header">
         <h2>BAHAMAS <span>TOP DONADORES</span></h2>
-        <p>Top 5 semanal de donaciones al país</p>
+        <p>Top 5 semanal · país + unidad militar</p>
       </div>
       <div class="capture-list">
         ${top5.map((p, i) => {
@@ -482,7 +533,7 @@ $('captureTop5').onclick = async () => {
             <div class="capture-item capture-top-${i + 1}">
               <div class="capture-rank">#${i + 1}</div>
               <div class="capture-person">${captureAvatarMarkup(p)}<div class="capture-name">${escapeHtml(p.name || 'Sin nombre')} ${medal}<span class="capture-clan ${clan.toLowerCase()}">${clan}</span></div></div>
-              <div class="capture-stats"><strong>${number(b)} / 70 al país</strong><small>UM ${number(Number(p.muDonated) || 0)} · Total ${number(b + (Number(p.muDonated) || 0))}</small><div class="capture-track"><span style="width:${Math.min(100, Math.max(0, b / 70 * 100))}%"></span></div><div class="capture-mu-track"><span style="width:${Math.min(100, Math.max(0, (Number(p.muDonated) || 0) / 70 * 100))}%"></span></div></div>
+              <div class="capture-stats"><strong>${number(p.totalDonated)} / 70 en total</strong><small>País ${number(b)} · UM ${number(Number(p.muDonated) || 0)}</small><div class="capture-track"><span style="width:${Math.min(100, Math.max(0, p.totalDonated / 70 * 100))}%"></span></div></div>
             </div>
           `;
         }).join('')}
@@ -571,10 +622,10 @@ async function captureMembers(players, title, subtitle, fileName) {
     const item = element('div', 'pending-capture-item' + (index < 10 ? ' capture-low' : ''));
     const person = element('div', 'pending-capture-person');
     person.append(playerAvatar(player, 'capture-avatar'), element('strong', '', player.name || 'Sin nombre'), element('span', 'capture-clan ' + getClanName(player.muId, data.config.units).toLowerCase(), getClanName(player.muId, data.config.units)));
-    const amount = element('span', 'pending-capture-amount', number(country) + ' / 70');
-    const track = element('div', 'capture-track'); const fill = element('span'); fill.style.width = Math.min(100, Math.max(0, country / 70 * 100)) + '%'; track.append(fill);
-    const muTrack = element('div', 'capture-mu-track'); const muFill = element('span'); muFill.style.width = Math.min(100, Math.max(0, mu / 70 * 100)) + '%'; muTrack.append(muFill);
-    item.append(person, amount, track, muTrack, element('small', '', 'UM ' + number(mu) + ' · Total ' + number(country + mu)));
+    const total = country + mu;
+    const amount = element('span', 'pending-capture-amount', number(total) + ' / 70');
+    const track = element('div', 'capture-track'); const fill = element('span'); fill.style.width = Math.min(100, Math.max(0, total / 70 * 100)) + '%'; track.append(fill);
+    item.append(person, amount, track, element('small', '', 'País ' + number(country) + ' · UM ' + number(mu)));
     grid.append(item);
   }
   $('captureMenuTrigger').disabled = true;
@@ -587,10 +638,10 @@ async function captureMembers(players, title, subtitle, fileName) {
   finally { area.replaceChildren(); controls(); }
 }
 $('capturePending').onclick = () => captureMembers(
-  data?.stats.filter(p => p.baselineReady === true && (Number(p.countryDonated) || 0) < 70)
-    .sort((a,b) => (Number(a.countryDonated) || 0) - (Number(b.countryDonated) || 0)) || [],
-  'PENDIENTES', 'Miembros por debajo de 70 al país', 'Pendientes_Donaciones');
+  data?.stats.filter(p => p.baselineReady === true && donatedTotal(p) < 70)
+    .sort((a,b) => donatedTotal(a) - donatedTotal(b)) || [],
+  'PENDIENTES', 'Miembros por debajo de 70 en total · país + UM', 'Pendientes_Donaciones');
 $('captureUnder10').onclick = () => captureMembers(
-  data?.stats.filter(p => p.baselineReady === true && (Number(p.countryDonated) || 0) < 10)
-    .sort((a,b) => (Number(a.countryDonated) || 0) - (Number(b.countryDonated) || 0)) || [],
-  'MENOS DE 10', 'Miembros por debajo de 10 al país', 'Menos_10_Donaciones');
+  data?.stats.filter(p => p.baselineReady === true && donatedTotal(p) < 10)
+    .sort((a,b) => donatedTotal(a) - donatedTotal(b)) || [],
+  'MENOS DE 10', 'Miembros por debajo de 10 en total · país + UM', 'Menos_10_Donaciones');

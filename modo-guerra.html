@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Modo guerra · Bahamas ClassRoom</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{color-scheme:dark;--bg:#0b0b0e;--surface:#131316;--raised:#1b1a21;--line:#303038;--text:#f5f3f8;--muted:#aaa6b5;--purple:#b56af4;--purple-soft:#a855f724;--amber:#e8ad56;--green:#66c88a;--blue:#66aff0}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:radial-gradient(circle at 50% -20%,#4d2b6b20,transparent 45%),var(--bg);color:var(--text);font-family:Geist,system-ui,sans-serif;line-height:1.55}
+    a{color:inherit}
+    .site-header{border-bottom:1px solid #2b2931;background:#101014}
+    .site-header-inner{max-width:1120px;margin:auto;padding:17px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .brand{font-size:1.1rem;font-weight:800;letter-spacing:.04em;text-decoration:none;white-space:nowrap}
+    .brand span{color:var(--purple)}
+    .header-tag{color:#8f889d;font-size:.76rem;letter-spacing:.12em;text-transform:uppercase}
+    main{max-width:1120px;margin:auto;padding:34px 24px 72px}
+    .eyebrow{color:var(--purple);font-size:.75rem;font-weight:800;letter-spacing:.15em;text-transform:uppercase}
+    .hero{padding:30px 0 23px;border-bottom:1px solid var(--line)}
+    h1{font-size:clamp(2rem,4vw,3.45rem);line-height:1.06;letter-spacing:-.045em;margin:10px 0 10px}
+    .lede{color:#c5c0ce;font-size:clamp(1rem,1.7vw,1.18rem);margin:0;max-width:65ch}
+    .hero-note{display:inline-flex;gap:8px;align-items:center;margin-top:20px;padding:8px 12px;border:1px solid #5a4372;border-radius:9px;background:#321e4538;color:#d8c2ed;font-size:.8rem}
+    .quick-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:25px 0 30px}
+    .quick-nav a{min-width:0;padding:14px 16px;border:1px solid #35313e;border-radius:12px;background:#17151d;text-decoration:none;transition:border-color .2s,transform .2s}
+    .quick-nav a:hover{border-color:var(--purple);transform:translateY(-2px)}
+    .quick-nav b{display:block;color:var(--purple);font-size:.7rem;letter-spacing:.1em;margin-bottom:3px}
+    .quick-nav span{font-weight:700;font-size:.88rem}
+    .section{scroll-margin-top:18px;margin-top:17px;padding:25px;border:1px solid var(--line);border-radius:15px;background:var(--surface)}
+    .section-head{display:flex;align-items:flex-start;gap:13px;margin-bottom:18px}
+    .step{display:grid;place-items:center;flex:0 0 33px;height:33px;border:1px solid #76519a;border-radius:9px;background:var(--purple-soft);color:#d8a8ff;font-weight:800;font-size:.82rem}
+    h2{font-size:1.35rem;line-height:1.22;margin:1px 0 5px;letter-spacing:-.025em}
+    .section-head p{color:var(--muted);margin:0;font-size:.9rem}
+    .levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+    .level{padding:16px;border:1px solid #393342;border-radius:11px;background:#1b1921}
+    .level:nth-child(1){border-top:2px solid var(--blue)}
+    .level:nth-child(2){border-top:2px solid var(--purple)}
+    .level:nth-child(3){border-top:2px solid var(--amber)}
+    .level .range{color:#c4b4d0;font-size:.74rem;font-weight:800;text-transform:uppercase;letter-spacing:.1em}
+    .level strong{display:block;font-size:1.05rem;margin:5px 0}
+    .level p{color:#b9b3c0;margin:0;font-size:.84rem}
+    .item-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:11px}
+    .item-row img{width:45px;height:45px;object-fit:contain;padding:4px;border:1px solid #625176;border-radius:8px;background:#2d2438}
+    .item-row img.blue{border-color:#4c80ae;background:#1d3041}
+    .item-row img.gold{border-color:#ad803e;background:#382b1b}
+    .choice-top{display:flex;align-items:center;gap:9px}
+    .choice-top img{width:43px;height:43px;object-fit:contain;flex:none}
+    .choice-top strong::before{display:none}
+    .photo-pair{display:inline-flex;align-items:center;gap:3px}
+    .photo-pair img{width:39px;height:39px;object-fit:contain}
+    .body-copy{color:#c6c1cd;font-size:.91rem;margin:13px 0 0}
+    .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+    .choice{padding:16px 18px;border:1px solid #34343a;border-radius:11px;background:#1a1a1f}
+    .choice strong{display:flex;align-items:center;gap:8px;font-size:.93rem}
+    .choice strong::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--purple)}
+    .choice.green strong::before{background:var(--green)}
+    .choice.blue strong::before{background:var(--blue)}
+    .choice.amber strong::before{background:var(--amber)}
+    .choice p{margin:7px 0 0;color:#b9b4c1;font-size:.85rem}
+    .callout{margin-top:13px;padding:12px 15px;border-left:3px solid var(--purple);border-radius:0 8px 8px 0;background:#261b303e;color:#d7c8e4;font-size:.85rem}
+    .callout.warn{border-color:var(--amber);background:#4a321b40;color:#e3cda9}
+    .decision{display:flex;align-items:center;gap:10px;margin-top:12px;color:#c9bbd5;font-size:.86rem}
+    .decision .arrow{color:var(--purple);font-weight:800}
+    .ending{margin-top:20px;padding:19px 22px;border:1px solid #674287;border-radius:12px;background:linear-gradient(90deg,#42215366,#18141d);color:#e9dcf2}
+    .ending strong{color:#d69bff}
+    .ending p{margin:4px 0 0;font-size:.88rem}
+    footer{padding:23px 0 0;color:#898492;font-size:.76rem}
+    :focus-visible{outline:2px solid #d19aff;outline-offset:3px}
+    @media(max-width:760px){main{padding:22px 15px 48px}.site-header-inner{padding:14px 15px}.header-tag{display:none}.quick-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.section{padding:18px}.levels{grid-template-columns:1fr}.choices{grid-template-columns:1fr}.hero{padding-top:14px}}
+    @media(max-width:390px){.quick-nav a{padding:11px}.quick-nav span{font-size:.78rem}.brand{font-size:.95rem}}
+    /* Presentación editorial de la guía */
+    body{background:radial-gradient(ellipse at 78% 3%,#51277745,transparent 38%),radial-gradient(ellipse at 5% 44%,#30174133,transparent 35%),#0b0b0e}
+    .site-header{position:sticky;top:0;z-index:20;background:#101014ef;backdrop-filter:blur(14px)}
+    .site-header-inner{max-width:1240px}
+    main{max-width:1240px;padding-top:24px}
+    .hero{position:relative;isolation:isolate;min-height:370px;padding:55px 42% 50px 42px;border:1px solid #47334e;border-radius:24px;overflow:hidden;background:linear-gradient(115deg,#1d1428 0%,#17121e 54%,#101015 100%)}
+    .hero::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 78% 47%,#883db74d,transparent 35%);z-index:-1}
+    .hero::after{content:"01 / 04";position:absolute;right:32px;bottom:22px;color:#d9b7ec8a;font-size:.74rem;font-weight:800;letter-spacing:.22em}
+    .hero h1{font-size:clamp(2.55rem,5vw,5.1rem);max-width:12ch;line-height:.99;margin:19px 0 18px}
+    .hero h1 em{font-style:normal;color:#d299ff}
+    .hero .lede{max-width:47ch;line-height:1.6}
+    .hero-note{border:0;border-left:2px solid #bb76ee;border-radius:0;padding:4px 0 4px 11px;background:none;margin-top:24px}
+    .hero-art{position:absolute;right:-15px;bottom:-31px;width:46%;height:105%;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
+    .hero-art img{width:100%;height:94%;object-fit:contain;filter:drop-shadow(0 30px 48px #09050bcf)}
+    .hero-art::after{content:"";position:absolute;inset:auto 4% 4% 12%;height:18%;background:#9c4edb66;filter:blur(55px);z-index:-1}
+    .quick-nav{margin:16px 0 36px;gap:12px}
+    .quick-nav a{position:relative;min-height:94px;padding:17px 18px;overflow:hidden;border-color:#3b3444;background:linear-gradient(145deg,#201829,#151319)}
+    .quick-nav a::after{content:"↗";position:absolute;right:16px;top:13px;color:#8c71a0;font-size:1.2rem}
+    .quick-nav a:hover{background:linear-gradient(145deg,#342042,#1b1420);box-shadow:0 12px 35px #09050c88}
+    .quick-nav b{font-size:.72rem}
+    .quick-nav span{font-size:1rem}
+    .section{position:relative;padding:32px;margin-top:26px;border-color:#3e3545;border-radius:20px;background:linear-gradient(145deg,#17141c,#121216 70%);overflow:hidden}
+    .section::before{content:"";position:absolute;top:0;left:32px;width:95px;height:2px;background:linear-gradient(90deg,#cc82ff,transparent)}
+    .section-head{gap:19px;margin-bottom:25px;align-items:center}
+    .step{flex-basis:55px;height:55px;border-radius:14px;font-size:1.12rem;color:#f0d7ff;background:#3b214f;border-color:#8a50ad;box-shadow:0 0 30px #a74fcd22}
+    h2{font-size:clamp(1.45rem,2.7vw,2.2rem);margin-bottom:5px}
+    .section-head p{font-size:.96rem}
+    .levels,.choices{gap:14px}
+    .level,.choice{position:relative;padding:23px;border-radius:15px;background:#1d1a22;border-color:#48404f}
+    .level{min-height:245px;display:flex;flex-direction:column}
+    .level:nth-child(1){background:linear-gradient(165deg,#233245,#1b1a20 58%)}
+    .level:nth-child(2){background:linear-gradient(165deg,#382449,#1b1a20 58%)}
+    .level:nth-child(3){background:linear-gradient(165deg,#463323,#1b1a20 58%)}
+    .level .range{font-size:.76rem}
+    .level strong{font-size:1.24rem;line-height:1.2;margin:8px 0}
+    .level p{font-size:.91rem;line-height:1.45}
+    .item-row{margin-top:auto;padding-top:20px;gap:8px}
+    .item-row img{width:52px;height:52px;background:#221c29;border-radius:10px;filter:drop-shadow(0 4px 8px #0006)}
+    .body-copy,.callout,.decision{font-size:.96rem;line-height:1.6}
+    .body-copy{padding:16px 20px;margin-top:15px;border:1px solid #684c7b;border-radius:12px;background:linear-gradient(90deg,#3b254d,#201822);color:#e6d8ee}
+    .choice{min-height:180px;padding:22px 24px}
+    .choice.green{background:linear-gradient(130deg,#1d3928,#1b1b20 62%);border-color:#39654a}
+    .choice.blue{background:linear-gradient(130deg,#1d3045,#1b1b20 62%);border-color:#3d5877}
+    .choice.amber{background:linear-gradient(130deg,#3d2b26,#1b1b20 62%);border-color:#6a4f44}
+    .choice-top{gap:15px}
+    .choice-top img{width:76px;height:76px;filter:drop-shadow(0 8px 14px #0009)}
+    .choice-top .photo-pair img{width:61px;height:61px}
+    .choice strong{font-size:1.08rem;line-height:1.3}
+    .choice p{font-size:.93rem;line-height:1.55;margin-top:13px}
+    .callout{padding:17px 20px;border-radius:10px;margin-top:15px}
+    .decision{padding:14px 18px;border:1px solid #604a72;border-radius:11px;background:#281b33;margin-top:15px}
+    .decision .photo-pair{margin-left:auto}
+    .decision .photo-pair img{width:53px;height:53px}
+    .ending{padding:24px 28px;border-radius:16px;background:linear-gradient(105deg,#44255e,#19131e);margin-top:27px}
+    .ending strong{font-size:1.12rem}
+    .ending p{font-size:.96rem}
+    @media(max-width:950px){.hero{padding-right:39%;min-height:335px}.hero-art{width:47%}.quick-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.levels{grid-template-columns:1fr}.level{min-height:0}.item-row{margin-top:8px}.choice-top img{width:62px;height:62px}}
+    @media(max-width:650px){main{padding:15px 13px 48px}.hero{min-height:0;padding:28px 22px 240px}.hero h1{font-size:clamp(2.35rem,9vw,3.7rem);max-width:14ch}.hero-art{right:-8px;bottom:-48px;width:82%;height:290px}.hero-art img{height:100%}.hero::after{display:none}.quick-nav{gap:8px;margin:12px 0 23px}.quick-nav a{min-height:78px;padding:13px}.quick-nav span{font-size:.9rem}.quick-nav a::after{right:10px;top:9px}.section{padding:19px;margin-top:15px}.section::before{left:19px}.section-head{gap:12px;margin-bottom:18px}.step{flex-basis:42px;height:42px;font-size:.9rem}.section-head p{font-size:.86rem}.level,.choice{padding:17px}.choices{grid-template-columns:1fr}.choice{min-height:0}.item-row img{width:46px;height:46px}.body-copy,.callout,.decision{font-size:.88rem}.decision{flex-wrap:wrap}.decision .photo-pair{margin-left:0}.site-header-inner{padding:12px 15px}}
+    .section{padding:27px;margin-top:18px}
+    .section-head{margin-bottom:17px}
+    .level{min-height:0;padding:19px}
+    .level p{min-height:0}
+    .item-row{margin-top:11px;padding-top:0}
+    .item-row img{width:clamp(48px,5vw,64px);height:clamp(48px,5vw,64px);padding:5px;background:#231e2c}
+    .choice{min-height:0}
+    .choice-top>img{width:88px;height:88px;padding:8px;border:1px solid #685b70;border-radius:15px;background:#25202b}
+    .choice.green .choice-top>img{border-color:#4c9163;background:#1d3e2b}
+    .choice.blue .choice-top>img{border-color:#5b9aca;background:#1d3850}
+    .choice .photo-pair img{width:67px;height:67px;padding:5px;border:1px solid #695279;border-radius:12px;background:#2c2037}
+    .choice .photo-pair img+img{margin-left:-11px}
+    .choice p{margin-top:9px}
+    .choice.high{display:grid;grid-template-columns:minmax(0,1fr) 145px;gap:8px;align-items:center;background:linear-gradient(125deg,#422d26,#231c21 70%)}
+    .high-art{position:relative;display:grid;place-items:center;min-height:138px;border:1px solid #bd805d;border-radius:15px;background:radial-gradient(circle at 50% 50%,#71462c,#2b1d22 72%)}
+    .high-art img{max-width:130px;width:100%;height:110px;object-fit:contain;filter:drop-shadow(0 12px 11px #000a)}
+    .high-art span{position:absolute;right:7px;bottom:7px;padding:3px 8px;border:1px solid #db9c72;border-radius:6px;background:#49251f;color:#ffe0ad;font-size:.66rem;font-weight:800;letter-spacing:.06em}
+    .craft-flow{display:flex;align-items:center;gap:14px;margin-bottom:14px;padding:14px 19px;border:1px solid #704e86;border-radius:14px;background:linear-gradient(100deg,#30203d,#1c1822)}
+    .craft-flow img{width:74px;height:74px;object-fit:contain;flex:none}
+    .craft-flow svg{width:48px;height:48px;flex:none;color:#d1a3e9}
+    .craft-flow .craft-arrow{font-size:1.4rem;color:#bc7ee6;font-weight:800}
+    .craft-flow strong{display:block;font-size:1.08rem}
+    .craft-flow p{margin:2px 0 0;color:#cbbdd2;font-size:.88rem}
+    .hero-art{right:16px;bottom:0;width:42%;height:100%}
+    .hero-art img{height:84%;object-position:center bottom}
+    @media(max-width:950px){.hero-art{width:43%}}
+    @media(max-width:650px){.section{padding:17px}.item-row img{width:51px;height:51px}.choice-top>img{width:67px;height:67px}.choice.high{grid-template-columns:minmax(0,1fr) 104px}.high-art{min-height:115px}.high-art img{height:85px}.high-art span{font-size:.55rem}.craft-flow{gap:8px;padding:10px}.craft-flow img{width:46px;height:46px}.craft-flow svg{width:34px;height:34px}.craft-flow strong{font-size:.93rem}.craft-flow p{font-size:.78rem}.hero-art{right:0;bottom:-34px;width:80%;height:280px}.hero-art img{height:90%}}
+    .item-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;width:100%}
+    .item-row img{width:100%;height:auto;aspect-ratio:1;min-width:0;padding:4px}
+    .body-copy,.callout,.decision{display:flex;align-items:center;gap:12px}
+    .body-copy::before,.callout::before,.decision::before{content:"⚠";display:grid;place-items:center;flex:none;width:28px;height:28px;border:1px solid currentColor;border-radius:8px;font-size:1rem;line-height:1}
+    .decision .arrow{display:none}
+    .choice:not(.high){display:grid;grid-template-columns:88px minmax(0,1fr);column-gap:15px;align-content:center;align-items:center}
+    .choice:not(.high) .choice-top{display:contents}
+    .choice:not(.high) .choice-top>img,.choice:not(.high) .choice-top>.photo-pair{grid-column:1;grid-row:1 / 3;width:88px;align-self:center}
+    .choice:not(.high) .choice-top strong{grid-column:2;grid-row:1;align-self:end}
+    .choice:not(.high)>p{grid-column:2;grid-row:2;align-self:start;margin:5px 0 0}
+    .choice:not(.high) .photo-pair{display:flex}
+    .choice:not(.high) .photo-pair img{width:53px;height:60px}
+    .choice.low{border-color:#76528f;background:linear-gradient(130deg,#352344,#1d1a22 69%)}
+    .low-art{position:relative;display:flex;align-items:center;justify-content:center;min-height:92px;border:1px solid #9b6bb3;border-radius:13px;background:#372047}
+    .choice:not(.high) .choice-top>.low-art{grid-column:1;grid-row:1 / 3;width:100%}
+    .low-art .photo-pair img{border:0;background:none;padding:0}
+    .low-art .photo-pair img+img{margin-left:-14px}
+    .low-art>span{position:absolute;right:3px;bottom:4px;padding:2px 5px;border:1px solid #bf8bd5;border-radius:5px;background:#4d2c5d;color:#f0cfff;font-size:.56rem;font-weight:800;white-space:nowrap}
+    .craft-summary{display:grid;grid-template-columns:1.15fr 1fr;gap:12px;margin-bottom:14px}
+    .craft-summary .craft-flow,.craft-summary .decision{margin:0;min-width:0}
+    .craft-summary .decision{gap:10px}
+    .craft-summary .decision .photo-pair{flex:none;margin-left:auto}
+    .craft-summary .decision .photo-pair img{width:41px;height:41px}
+    @media(max-width:950px){.craft-summary{grid-template-columns:1fr}.craft-summary .decision{min-height:76px}}
+    @media(max-width:650px){.item-row{gap:3px}.item-row img{width:100%;height:auto;padding:2px}.body-copy::before,.callout::before,.decision::before{width:24px;height:24px}.choice:not(.high){grid-template-columns:66px minmax(0,1fr);column-gap:10px}.choice:not(.high) .choice-top>img,.choice:not(.high) .choice-top>.photo-pair{width:66px}.choice:not(.high) .choice-top>img{height:66px}.choice:not(.high) .photo-pair img{width:42px;height:50px}.choice:not(.high) .choice-top>.low-art{min-height:76px}.low-art>span{font-size:.5rem}.craft-summary .decision .photo-pair{display:none}}
+    .level{display:grid;grid-template-rows:auto auto minmax(3.5em,1fr) auto;align-items:start}
+    .level .item-row{align-self:end;margin-top:12px}
+    .choice.low{grid-template-columns:118px minmax(0,1fr);column-gap:16px}
+    .choice:not(.high) .choice-top>.low-art{width:118px;min-height:115px;grid-column:1;grid-row:1 / 3}
+    .low-art{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:center;gap:2px;padding:8px 8px 27px;overflow:hidden}
+    .low-art img,.choice:not(.high) .low-art img{display:block;width:100%;height:57px;object-fit:contain;border:0;border-radius:0;background:none;padding:0;margin:0;filter:drop-shadow(0 4px 5px #0008)}
+    .low-art>span{right:8px;bottom:7px}
+    .craft-summary{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+    .craft-summary .craft-flow,.craft-summary .decision{height:100%;align-items:center}
+    @media(max-width:950px){.craft-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.choice.low{grid-template-columns:100px minmax(0,1fr)}.choice:not(.high) .choice-top>.low-art{width:100px}}
+    @media(max-width:650px){.level{grid-template-rows:auto auto auto auto}.level .item-row{margin-top:10px}.choice.low{grid-template-columns:74px minmax(0,1fr);column-gap:10px}.choice:not(.high) .choice-top>.low-art{width:74px;min-height:91px;padding:5px 4px 25px}.low-art img,.choice:not(.high) .low-art img{height:45px}.low-art>span{right:3px;bottom:4px}.craft-summary{grid-template-columns:1fr}.craft-summary .decision{min-height:65px}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.quick-nav a{transition:none}}
+  </style>
+</head>
+<body>
+  <header class="site-header"><div class="site-header-inner"><a class="brand" href="#inicio">BAHAMAS <span>CLASSROOM</span></a><span class="header-tag">Guía de juego</span></div></header>
+  <main id="inicio">
+    <div class="hero">
+      <span class="eyebrow">Modo guerra · guía práctica</span>
+      <h1>Cómo durar más en <em>modo War</em></h1>
+      <p class="lede">Elige cuándo gastar, qué equipo conservar y qué vender. La idea es poder seguir peleando sin vaciar tus recursos en cada batalla.</p>
+      <span class="hero-note">◆ Son orientaciones: ajusta cada decisión a precios, contratos y objetivos actuales.</span>
+      <div class="hero-art" aria-hidden="true"><img src="modo-guerra-assets/tank.png" alt=""></div>
+    </div>
+
+    <nav class="quick-nav" aria-label="Secciones de la guía">
+      <a href="#build"><b>01 · PREPARACIÓN</b><span>Build según nivel</span></a>
+      <a href="#balas"><b>02 · COMBATE</b><span>Balas y consumo</span></a>
+      <a href="#equipo"><b>03 · ECONOMÍA</b><span>Equipo y craft</span></a>
+      <a href="#recursos"><b>04 · RECURSOS</b><span>Desmantelar y cajas</span></a>
+    </nav>
+
+    <section class="section" id="build">
+      <div class="section-head"><span class="step">01</span><div><h2>Ajusta tu build al nivel</h2><p>Empieza por una combinación que puedas reponer durante toda la sesión.</p></div></div>
+      <div class="levels">
+        <div class="level"><span class="range">Nivel 35</span><strong>Azul + morado</strong><p>Equipo mixto y comida económica, como bistec.</p><div class="item-row"><img class="blue" src="modo-guerra-assets/rifle.png" alt="Rifle"><img class="blue" src="modo-guerra-assets/helmet.png" alt="Casco"><img src="modo-guerra-assets/gloves.png" alt="Guantes"><img class="blue" src="modo-guerra-assets/pants.png" alt="Pantalones"><img class="blue" src="modo-guerra-assets/steak.png" alt="Bistec"></div></div>
+        <div class="level"><span class="range">Niveles 39–43</span><strong>Morado</strong><p>Da el salto a un set morado y comida como pescado si tu presupuesto lo permite.</p><div class="item-row"><img src="modo-guerra-assets/rifle.png" alt="Rifle"><img src="modo-guerra-assets/helmet.png" alt="Casco"><img src="modo-guerra-assets/chest.png" alt="Chaleco"><img src="modo-guerra-assets/boots.png" alt="Botas"><img src="modo-guerra-assets/cookedFish.png" alt="Pescado"></div></div>
+        <div class="level"><span class="range">Nivel 44+</span><strong>Morado + dorado</strong><p>Mejora piezas clave, sin sentir que todo el set debe ser dorado.</p><div class="item-row"><img src="modo-guerra-assets/rifle.png" alt="Rifle"><img src="modo-guerra-assets/chest.png" alt="Chaleco"><img class="gold" src="modo-guerra-assets/gloves.png" alt="Guantes dorados"><img class="gold" src="modo-guerra-assets/boots.png" alt="Botas doradas"><img src="modo-guerra-assets/cookedFish.png" alt="Pescado"></div></div>
+      </div>
+      <p class="body-copy">En batallas importantes que lo ameriten, o ante bounties y contratos favorables, usa guantes y botas dorados. Si tu economía lo permite, puedes sumar otras piezas doradas.</p>
+    </section>
+
+    <section class="section" id="balas">
+      <div class="section-head"><span class="step">02</span><div><h2>Reserva las balas caras</h2><p>El daño adicional debe justificar su costo.</p></div></div>
+      <div class="choices">
+        <div class="choice green"><div class="choice-top"><img src="modo-guerra-assets/lightAmmo.png" alt="Bala verde"><strong>Uso habitual: balas verdes</strong></div><p>Son la opción de referencia para sostener muchas rondas.</p></div>
+        <div class="choice blue"><div class="choice-top"><img src="modo-guerra-assets/ammo.png" alt="Balas azules"><strong>Excepción: balas azules</strong></div><p>No desperdicies balas azules. Resérvalas para combates donde su costo adicional tenga un objetivo claro.</p></div>
+      </div>
+      <div class="callout warn">Las balas azules son caras. Úsalas solo si una batalla importante, un contrato o un bounty justifican el gasto.</div>
+    </section>
+
+    <section class="section" id="equipo">
+      <div class="section-head"><span class="step">03</span><div><h2>Vende los porcentajes altos</h2><p>Financia más tiempo de combate con las piezas de mayor valor.</p></div></div>
+      <div class="choices">
+        <div class="choice amber high"><div><div class="choice-top"><strong>Vende piezas de porcentaje alto</strong></div><p>Vende los ítems rojos, dorados, morados y azules de porcentaje alto. Su valor puede financiar más combates.</p></div><div class="high-art"><img src="modo-guerra-assets/jet.png" alt="Jet, ejemplo de ítem valioso"><span>↑ % ALTO</span></div></div>
+        <div class="choice low"><div class="choice-top"><span class="low-art"><img src="modo-guerra-assets/helmet.png" alt="Casco"><img src="modo-guerra-assets/chest.png" alt="Chaleco"><span>↓ % BAJO</span></span><strong>Conserva morados de porcentaje bajo</strong></div><p>Úsalos en el combate cotidiano. Vende las piezas de mayor porcentaje cuando su precio compense la diferencia de daño.</p></div>
+      </div>
+      <div class="callout">Antes de vender una pieza que necesitas para una batalla concreta, revisa si puedes reemplazarla a tiempo y a un costo razonable.</div>
+    </section>
+
+    <section class="section" id="recursos">
+      <div class="section-head"><span class="step">04</span><div><h2>Craftea tu propio equipamiento</h2><p>Aprovecha el scrap, libera excedentes y decide qué cajas conviene abrir.</p></div></div>
+      <div class="craft-summary"><div class="craft-flow"><img src="modo-guerra-assets/scraps.png" alt="Scrap"><span class="craft-arrow" aria-hidden="true">→</span><svg viewBox="0 0 64 64" role="img" aria-label="Herramientas de crafteo" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 11a13 13 0 0 0 17 17L13 47a6 6 0 0 0 8 8l19-19A13 13 0 0 0 57 19l-9 9-10-2-2-10 9-9A13 13 0 0 0 15 11Z"/><path d="m31 42 12 12a6 6 0 0 0 9-9L39 32"/></svg><div><strong>Scrap → equipo propio</strong><p>Transforma excedentes en piezas que puedas utilizar y reponer.</p></div></div><div class="decision"><span>Si fabricas con frecuencia, considera producir hierro y acero.</span><span class="photo-pair"><img src="modo-guerra-assets/iron.png" alt="Hierro"><img src="modo-guerra-assets/steel.png" alt="Acero"></span></div></div>
+      <div class="choices">
+        <div class="choice"><div class="choice-top"><img src="modo-guerra-assets/scraps.png" alt="Scrap"><strong>Desmantela excedentes</strong></div><p>Desmantela las piezas grises y verdes que no necesitas, y solo las azules de porcentaje bajo que te sobren. Conserva lo demás y vende los ítems azules de porcentaje alto según sea necesario.</p></div>
+        <div class="choice amber"><div class="choice-top"><span class="photo-pair"><img src="modo-guerra-assets/case1.png" alt="Caja verde"><img src="modo-guerra-assets/case2.png" alt="Caja de élite"></span><strong>Abre verdes; vende rojas o de élite</strong></div><p>Si tienes tiempo, abrir cajas verdes puede convenir. Las cajas rojas o de élite es mejor venderlas siempre.</p></div>
+      </div>
+    </section>
+
+    <div class="ending"><strong>Regla rápida</strong><p>Invierte fuerte solo cuando el objetivo lo merezca. Para el resto, prioriza equipo sostenible, balas verdes y una fuente constante de recursos.</p></div>
+    <footer>Bahamas ClassRoom · Los precios y balances del juego pueden cambiar; revisa las condiciones antes de decidir.</footer>
+  </main>
+</body>
+</html>

@@ -762,7 +762,7 @@ body.donations-simple {
 .history-overview span,.history-overview strong { padding:6px 10px; border:1px solid #39353a; border-radius:99px; background:#1d1b1e; color:#bfc0c9; font-size:.7rem; }
 .history-overview strong { color:#f0ad52; }
 .history-rows { display:grid; gap:5px; }
-.history-row { display:grid; grid-template-columns:55px minmax(0,1fr) 82px 64px 102px; align-items:center; gap:10px; min-height:49px; padding:6px 10px; border:1px solid #333239; border-radius:8px; background:#19191c; font-size:.76rem; }
+.history-row { display:grid; grid-template-columns:45px minmax(0,1fr) 70px 65px 55px 90px; align-items:center; gap:8px; min-height:49px; padding:6px 10px; border:1px solid #333239; border-radius:8px; background:#19191c; font-size:.76rem; }
 .history-row-head { min-height:0; border:0; background:transparent; color:#8f939f; font-size:.65rem; font-weight:750; text-transform:uppercase; letter-spacing:.05em; }
 .history-row-head span:nth-child(n+3) { text-align:right; }
 .history-player { display:flex; align-items:center; gap:8px; min-width:0; }
@@ -771,7 +771,8 @@ body.donations-simple {
 .history-player-names strong { overflow-wrap:anywhere; }
 .history-player-names small { color:#a6a9b5; font-size:.62rem; text-transform:uppercase; }
 .history-rank { color:#c7a16e; }
-.history-country,.history-mu,.history-state { text-align:right; }
+.history-total,.history-country,.history-mu,.history-state { text-align:right; }
+.history-total { color:#f3bd71; font-weight:800; }
 .history-country { color:#f3bd71; }
 .history-mu { color:#86b5f3; }
 .history-state { color:#e19b9b; font-size:.65rem; }
@@ -792,21 +793,24 @@ body.donations-simple {
   .history-rank { grid-row:1 / 3; }
   .history-player { grid-column:2; grid-row:1 / 3; }
   .history-country { grid-column:3; grid-row:1; }
-  .history-country::after { content:' país'; color:#aaa4a7; font-size:.59rem; }
-  .history-mu { grid-column:3; grid-row:2; font-size:.68rem; }
+  .history-total { grid-column:3; grid-row:1; }
+  .history-country { grid-column:3; grid-row:2; }
+  .history-country::before { content:'País '; color:#aaa4a7; font-size:.59rem; }
+  .history-mu { grid-column:3; grid-row:3; font-size:.68rem; }
   .history-mu::before { content:'UM '; }
-  .history-state { grid-column:2 / -1; grid-row:3; text-align:left; }
+  .history-state { grid-column:2 / -1; grid-row:4; text-align:left; }
 }
 .capture-area .history-export .history-sheet-head { flex-direction:row; align-items:end; }
 .capture-area .history-export .history-period { text-align:right; }
 .capture-area .history-export .history-row-head { display:grid; }
-.capture-area .history-export .history-row { grid-template-columns:55px minmax(0,1fr) 82px 64px 102px; gap:10px; padding:6px 10px; }
+.capture-area .history-export .history-row { grid-template-columns:45px minmax(0,1fr) 70px 65px 55px 90px; gap:8px; padding:6px 10px; }
 .capture-area .history-export .history-rank,
 .capture-area .history-export .history-player,
+.capture-area .history-export .history-total,
 .capture-area .history-export .history-country,
 .capture-area .history-export .history-mu,
 .capture-area .history-export .history-state { grid-column:auto; grid-row:auto; }
-.capture-area .history-export .history-country::after,
+.capture-area .history-export .history-country::before,
 .capture-area .history-export .history-mu::before { content:none; }
 .capture-area .history-export .history-state { text-align:right; }
 
@@ -824,3 +828,61 @@ body.donations-simple {
 .history-sheet .history-player .capture-avatar { position:relative; display:block; flex:0 0 30px; width:30px; height:30px; min-width:30px; max-width:30px; min-height:30px; max-height:30px; overflow:hidden; border-radius:50%; box-sizing:border-box; line-height:28px; text-align:center; }
 .history-sheet .history-player .capture-avatar img { position:absolute; inset:0; display:block; width:100% !important; height:100% !important; max-width:100%; max-height:100%; object-fit:cover; object-position:center; border-radius:50%; }
 .donations-simple .week-labels { justify-content:center; text-align:center; }
+
+/* Dos modos de lectura; el puesto y la meta siempre usan país + UM. */
+.donation-mode-settings h3 { margin:0 0 10px; font-size:.93rem; }
+.donation-mode-settings p { margin:10px 0 0; color:#aeb2bc; font-size:.75rem; line-height:1.45; }
+.mode-switch { display:flex; align-items:center; gap:10px; cursor:pointer; color:#f3f3f5; font-weight:700; font-size:.84rem; }
+.mode-switch input { width:18px; height:18px; margin:0; accent-color:#e9a235; }
+
+/* Capturas compactas con nombres, cantidades y fotos legibles. */
+.capture-area .capture-card { width:720px; padding:20px 22px; }
+.capture-area .capture-header { margin-bottom:12px; padding-bottom:10px; }
+.capture-area .capture-header h2 { font-size:27px; }
+.capture-area .capture-header p { font-size:16px; }
+.capture-area .capture-list { gap:7px; }
+.capture-area .capture-item { grid-template-columns:42px minmax(0,1fr) 205px; min-height:72px; padding:9px 12px; }
+.capture-area .capture-rank { font-size:18px; }
+.capture-area .capture-avatar { width:42px; height:42px; font-size:16px; }
+.capture-area .capture-name { font-size:18px; }
+.capture-area .capture-clan { font-size:11px; }
+.capture-area .capture-stats strong { font-size:17px; }
+.capture-area .capture-stats small { font-size:13px; }
+.capture-area .capture-track { height:7px; }
+.capture-area .capture-footer { margin-top:12px; padding-top:9px; font-size:13px; }
+.capture-area .pending-capture-grid { grid-template-columns:1fr; gap:6px; }
+.capture-area .pending-capture-item { grid-template-columns:minmax(0,1fr) auto; padding:9px 12px; font-size:16px; }
+.capture-area .pending-capture-person { display:flex; gap:10px; }
+.capture-area .pending-capture-person .capture-avatar { width:39px; height:39px; }
+.capture-area .pending-capture-person strong { font-size:17px; }
+.capture-area .pending-capture-person .capture-clan { font-size:11px; }
+.capture-area .pending-capture-amount { font-size:18px; }
+.capture-area .pending-capture-item small { grid-column:1 / -1; font-size:13px; }
+.capture-area .history-export { width:720px; padding:18px 20px; font-size:16px; }
+.capture-area .history-export .history-sheet-head { padding-bottom:10px; }
+.capture-area .history-export .history-sheet-head h2 { font-size:27px; }
+.capture-area .history-export .history-eyebrow { font-size:12px; }
+.capture-area .history-export .history-period { font-size:14px; }
+.capture-area .history-export .history-overview { margin:11px 0; }
+.capture-area .history-export .history-overview span,
+.capture-area .history-export .history-overview strong { font-size:13px; padding:5px 9px; }
+.capture-area .history-export .history-rows { gap:4px; }
+.capture-area .history-export .history-row { grid-template-columns:42px minmax(0,1fr) 72px 55px 48px 87px; min-height:53px; gap:7px; padding:5px 8px; font-size:14px; }
+.capture-area .history-export .history-row-head { min-height:0; font-size:11px; }
+.capture-area .history-export .history-player { gap:8px; }
+.capture-area .history-export .history-player .capture-avatar { flex-basis:38px; width:38px; height:38px; min-width:38px; max-width:38px; min-height:38px; max-height:38px; }
+.capture-area .history-export .history-player-names small { font-size:10px; }
+.capture-area .history-export .history-rank,
+.capture-area .history-export .history-total { color:#f3bd71; font-size:15px; }
+.capture-area .history-export .history-total { text-align:right; }
+.capture-area .history-export .history-state { font-size:12px; }
+.capture-area .history-export .history-sheet-footer { font-size:12px; margin-top:11px; padding-top:9px; }
+
+.top5-test-panel { margin-top:18px; padding-top:14px; border-top:1px solid #47424c; }
+.top5-test-panel h3 { margin:0 0 6px; font-size:.92rem; }
+.top5-test-panel p { font-size:.76rem; line-height:1.5; }
+.top5-test-actions { display:flex; flex-wrap:wrap; gap:7px; }
+.top5-test-actions .btn { font-size:.75rem; }
+#top5TestText { white-space:pre-wrap; overflow-wrap:anywhere; color:#f3f1f4; background:#1d1c22; border:1px solid #46414d; border-radius:8px; padding:10px; font-size:.77rem; line-height:1.5; font-family:inherit; }
+#top5TestImage { display:block; max-width:100%; height:auto; margin-top:10px; border:1px solid #4b444e; border-radius:8px; }
+#top5TestImage[hidden] { display:none; }

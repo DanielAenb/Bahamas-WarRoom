@@ -1,1 +1,191 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Administración Bahamas</title></head><body><p><a href="https://bahamas-worker.danieel-dno.workers.dev/">Abrir Administración</a></p><script src="admin-link.js?v=unificado-2"></script></body></html>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Administración · Bahamas</title>
+<link rel="stylesheet" href="admin.css?v=separado-1">
+</head>
+<body>
+
+<div class="container">
+  <header class="admin-header"><h1><button id="appSwitcherTrigger" aria-haspopup="dialog" aria-expanded="false" aria-controls="appSwitcherMenu">BAHAMAS <span>ADMINISTRACIÓN</span><span class="brand-arrow">▾</span></button></h1><span id="status-badge" class="status-badge pending">Verificando…</span></header>
+
+  <div id="notice" class="notice"></div>
+
+  <div id="login-panel" class="panel hidden" style="max-width: 400px; margin: 4rem auto;">
+    <h2>🔒 Acceso restringido</h2>
+    <p style="color: #a0a7b5; font-size: 0.85rem; margin-bottom: 1rem;">Introduce la clave de administración del equipo.</p>
+    <label>Clave de administración
+      <input type="password" id="login-token" placeholder="••••••••">
+    </label>
+    <button id="btn-login" style="width:100%">Entrar</button>
+  </div>
+
+  <div id="setup-panel" class="panel hidden">
+    <h2>Configuración inicial</h2>
+    <p style="color: #a0a7b5; font-size: 0.85rem; margin-bottom: 1rem;">Esta configuración solo se hace una vez. Después podrás modificarla.</p>
+    <div class="row">
+      <label>Token del bot de Discord
+        <input type="password" id="setup-bot-token" placeholder="MTIz...">
+      </label>
+      <label>ID del servidor Discord
+        <input type="text" id="setup-guild-id" placeholder="123456789012345678">
+      </label>
+    </div>
+    <div class="row">
+      <label>ID UM Uchiha
+        <input type="text" id="setup-uchiha-id" placeholder="24 caracteres hex" value="6997581b896745b3e1b21d0f">
+      </label>
+      <label>ID UM Akatsuki
+        <input type="text" id="setup-akatsuki-id" placeholder="24 caracteres hex" value="69f542668d7015d064d4147a">
+      </label>
+    </div>
+    <label>Clave WarEra (opcional)
+      <input type="password" id="setup-warera-key" placeholder="Opcional">
+    </label>
+    <button id="btn-setup">Guardar configuración</button>
+  </div>
+
+  <div id="main-panel" class="hidden">
+
+    <nav class="admin-sections" aria-label="Administración">
+      <button data-section="roles" aria-pressed="true">Roles</button>
+      <button data-section="messages" aria-pressed="false">Mensajes</button>
+      <button data-section="settings" aria-pressed="false">Conexión del bot</button>
+    </nav>
+    <div class="tabs" id="role-steps">
+      <button class="tab active" data-tab="roles">Configurar roles</button>
+      <button class="tab" data-tab="links">Vincular jugadores</button>
+      <button class="tab" data-tab="apply">Actualizar Discord</button>
+      <button class="tab" data-tab="messages" hidden>Programar mensajes</button>
+      <button class="tab" data-tab="settings" hidden>Conexión del bot</button>
+    </div>
+
+    <div class="tab-content active" data-content="roles">
+      <div class="panel">
+        <h2>Elegir los roles de Discord</h2>
+        <p style="color: #a0a7b5; font-size: 0.85rem; margin-bottom: 1rem;">Asigna cada cargo o UM a un rol de Discord. El bot solo gestionará los roles que configures aquí.</p>
+        <button id="btn-load-discord-roles" class="secondary">Cargar roles de Discord</button>
+        <div id="roles-form" class="hidden" style="margin-top: 1rem;">
+          <h3>Base y UM</h3>
+          <div id="um-selects"></div>
+          <h3>Cargos de gobierno</h3>
+          <p class="field-help">Los títulos actuales del juego aparecen aquí. Asigna a cada uno cualquier rol de Discord, incluido Congreso o Consejero.</p>
+          <div id="gov-selects"></div>
+          <button id="btn-save-roles" style="margin-top: 1rem;">Guardar asignación de roles</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-content" data-content="links">
+      <div class="panel">
+        <h2>Jugadores, Discord y WhatsApp</h2>
+        <p style="color: #a0a7b5; font-size: 0.85rem; margin-bottom: 1rem;">
+          Selecciona un jugador de WarEra. Puedes vincular Discord, guardar un teléfono o ambas cosas. Los vinculados se marcan en <strong style="color:#22c55e;">verde</strong>.
+        </p>
+        <button id="btn-load-members" class="secondary">Cargar miembros de WarEra y Discord</button>
+        <div id="links-ui" class="hidden" style="margin-top: 1rem;">
+          <div class="grid-2">
+            <div class="col">
+              <h4>WarEra (Uchiha + Akatsuki)
+                <button class="filter-btn" id="filter-unlinked">Solo no vinculados</button>
+              </h4>
+              <input type="text" id="search-warera" placeholder="Buscar por nombre...">
+              <div class="list" id="list-warera"></div>
+            </div>
+            <div class="col">
+              <h4>Discord</h4>
+              <input type="text" id="search-discord" placeholder="Buscar por nombre...">
+              <div class="list" id="list-discord"></div>
+            </div>
+          </div>
+          <div style="margin-top: 1rem;">
+            <button id="btn-link-selected" disabled>Vincular seleccionados</button>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top: 1.5rem; margin-bottom: 0.5rem;">
+          <h3 style="margin:0;">Directorio actual</h3>
+          <div class="contact-actions"><button id="btn-sync-names" class="secondary small">Sincronizar nombres faltantes</button><button id="btn-export-contacts" class="secondary small">Exportar CSV</button></div>
+        </div>
+        <details class="contact-create"><summary>Añadir jugador sin Discord</summary><div class="contact-create-fields"><label>ID de WarEra<input id="new-contact-warera-id" type="text" autocomplete="off" placeholder="ID del jugador"></label><label>Teléfono / WhatsApp<input id="new-contact-phone" type="text" inputmode="tel" autocomplete="off" placeholder="+584121234567"></label><button id="btn-create-contact" class="secondary small">Añadir al directorio</button></div></details>
+        <div class="table-responsive">
+          <table id="links-table">
+            <thead><tr><th>WarEra</th><th>Discord</th><th>Teléfono / WhatsApp</th><th>Acciones</th></tr></thead>
+            <tbody id="links-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-content" data-content="apply">
+      <div class="panel">
+        <h2>Actualizar los roles de los jugadores en Discord</h2>
+        <p style="color: #a0a7b5; font-size: 0.85rem; margin-bottom: 1rem;">
+          El bot revisará cada cuenta vinculada y aplicará los roles según su UM y cargo. Solo tocará los roles que configuraste en el mapeo.
+        </p>
+        <button id="btn-apply">Actualizar todos los jugadores vinculados</button>
+        <div id="apply-stats" class="stats hidden"></div>
+        <div id="apply-log"></div>
+      </div>
+    </div>
+
+    <div class="tab-content" data-content="messages">
+      <div class="section-heading"><h2>Mensajes del equipo</h2><p>Prepara un aviso, elige cuándo publicarlo y revisa los envíos pendientes.</p></div>
+      <div class="message-layout">
+        <div class="panel message-editor">
+          <h2 id="msg-form-title">Programar nuevo mensaje</h2>
+          <input type="hidden" id="msg-edit-id">
+          <div class="field-group"><label for="msg-channel">¿Dónde se publica?</label><select id="msg-channel"><option value="">Elige un canal de Discord</option></select><div class="channel-tools"><button id="btn-refresh-channels" class="secondary small" type="button">Actualizar canales</button><span id="channel-feedback" role="status"></span></div></div>
+          <div class="field-group"><label for="msg-date">¿Cuándo se envía?</label><input type="datetime-local" id="msg-date"><span id="message-timezone"></span></div>
+          <div class="field-group"><label for="msg-content">¿Qué quieres comunicar?</label><textarea id="msg-content" rows="7" maxlength="2000" placeholder="Escribe el aviso para el equipo…"></textarea><div class="mention-tools"><select id="mention-select" aria-label="Añadir una mención"><option value="">Selecciona una mención</option></select><button type="button" id="btn-insert-mention" class="secondary small">Añadir mención</button></div></div>
+          <details class="attachments"><summary>Adjuntar imágenes</summary><div id="img-container"><div class="img-row"><input type="text" class="msg-img" aria-label="Dirección de imagen" placeholder="https://…"></div></div><div class="attachment-actions"><button type="button" id="btn-add-img" class="secondary small">Añadir enlace</button><input type="file" id="img-file-input" accept="image/*" hidden><button type="button" id="btn-upload-img" class="secondary small">Subir imagen</button></div></details>
+          <div class="composer-actions"><button id="btn-schedule-msg">Programar mensaje</button><button id="btn-cancel-edit" class="secondary hidden">Cancelar edición</button></div>
+        </div>
+        <aside class="message-preview" aria-label="Vista previa del mensaje"><span class="preview-label">VISTA PREVIA DEL TEXTO</span><div class="preview-author"><span class="preview-avatar" aria-hidden="true">B</span><strong>Bahamas</strong><span class="preview-bot">BOT</span></div><p id="message-preview-text">Escribe el aviso para revisarlo aquí.</p><p id="message-preview-date">Selecciona la fecha y hora de envío.</p><p class="preview-help">El envío se procesa automáticamente después de guardar. Puedes cerrar esta página.</p></aside>
+      </div>
+      <div class="panel message-history"><h2>Programados y enviados</h2><p class="section-description">Revisa el estado de los avisos. Los pendientes se pueden editar o cancelar.</p><div class="table-responsive"><table id="messages-table"><thead><tr><th>Fecha</th><th>Mensaje</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="messages-tbody"></tbody></table></div></div>
+      <div class="panel"><h2>Felicitación semanal automática</h2><p class="section-description">Al cerrar la semana el domingo a las 8:00 p. m. de Caracas, el bot felicita al Top 5 con menciones y una imagen. Usa el «Canal por defecto para mensajes» de Configuración.</p><label style="display:flex;align-items:center;gap:10px;"><input id="weekly-top5-enabled" type="checkbox" style="width:18px;height:18px;margin:0;"> Activar anuncio semanal</label><p id="weekly-top5-channel" style="color:#a0a7b5;font-size:.82rem;"></p><button id="btn-save-weekly-top5" class="secondary">Guardar anuncio semanal</button></div>
+    </div>
+
+    <div class="tab-content" data-content="settings">
+      <div class="panel">
+        <h2>Conexión con Discord y War Era</h2>
+        <div class="row">
+          <label>Token del bot (vacío = conservar)
+            <input type="password" id="cfg-bot-token" placeholder="••••••••">
+          </label>
+          <label>ID del servidor
+            <input type="text" id="cfg-guild-id">
+          </label>
+        </div>
+        <div class="row">
+          <label>ID UM Uchiha
+            <input type="text" id="cfg-uchiha-id">
+          </label>
+          <label>ID UM Akatsuki
+            <input type="text" id="cfg-akatsuki-id">
+          </label>
+        </div>
+        <div class="row">
+          <label>Clave WarEra (vacío = conservar)
+            <input type="password" id="cfg-warera-key" placeholder="••••••••">
+          </label>
+          <label>Canal por defecto para mensajes
+            <input type="text" id="cfg-default-channel" placeholder="ID del canal">
+          </label>
+        </div>
+        <div class="row">
+          <label>Canal privado para pruebas
+            <input type="text" id="cfg-test-channel" placeholder="ID del canal de pruebas">
+          </label>
+        </div>
+        <button id="btn-save-config">Guardar cambios</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="appSwitcherOverlay" class="app-switcher-overlay" hidden></div><div id="appSwitcherMenu" class="app-switcher-menu" role="dialog" aria-modal="true" aria-label="Herramientas Bahamas" hidden><button id="closeSwitcherBtn" class="app-switcher-close" aria-label="Cerrar menú">✕</button><h2>Bahamas</h2><div class="app-switcher-actions"><button class="app-switcher-btn" data-target="warroom"><span class="tool-icon" aria-hidden="true">⚔</span><span>War Room</span></button><button class="app-switcher-btn" data-target="classroom"><span class="tool-icon" aria-hidden="true">✦</span><span>ClassRoom</span></button><button class="app-switcher-btn" data-target="donations"><span class="tool-icon" aria-hidden="true">◈</span><span>Donation Tracker</span></button></div><p id="navigation-help" hidden>Abre Administración desde el menú de tu página para habilitar estos accesos.</p></div><script src="admin.js?v=separado-1"></script>
+</body>
+</html>
