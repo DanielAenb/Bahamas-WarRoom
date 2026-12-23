@@ -294,3 +294,45 @@ tbody tr:hover { background:#222c3e; }
 #links-table td.actions button { margin:2px 5px 2px 0; }
 .contact-actions { display:flex; flex-wrap:wrap; gap:5px; }
 @media(max-width:640px) { .contact-phone input { width:100%; } }
+
+/* Controles compactos y consistentes. */
+.admin-sections { gap:8px; margin-bottom:12px; }
+.admin-sections button { min-height:0; padding:10px 14px; gap:2px; box-shadow:none; }
+.admin-sections strong { font-size:14px; }
+.admin-sections .nav-number { font-size:9px; }
+.admin-sections small { display:none; }
+button,button.small,button.secondary,button.danger,.panel > button,.composer-actions button { min-height:38px; padding:8px 14px; border:1px solid #8996bb; border-radius:7px; font-size:13px; line-height:20px; font-weight:650; vertical-align:middle; text-align:center; box-shadow:none; }
+button.secondary { background:#34425d; color:#fff; border-color:#7182a3; }
+button.secondary:hover { background:#465878; }
+button.danger { background:#8f303e; border-color:#d57784; color:#fff; }
+button:disabled { background:#303644; border-color:#50596d; color:#b9c0cf; opacity:1; }
+input[type=text],input[type=password],input[type=datetime-local],select { min-height:40px; padding:8px 12px; }
+input[type=checkbox] { width:18px; height:18px; margin:0 8px 0 0; vertical-align:middle; accent-color:#a78bfa; }
+.role-group { padding:18px; margin:16px 0; border:1px solid #586982; border-left:4px solid #70b4ff; border-radius:10px; background:#142335; }
+.role-group-government { border-color:#78638e; border-left-color:#c6a0ed; background:#281e34; }
+.role-group h3 { margin:0 0 14px; font-size:15px; color:#eff5ff; }
+#roles-form .role-group label { background:#0e1723; border-color:#50617a; }
+#roles-form .role-group-government label { background:#1a1425; border-color:#6e587f; }
+.contact-actions { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.contact-create-fields { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; gap:12px; align-items:end; }
+.contact-create-fields label { margin:0; }
+.contact-create-fields button { height:40px; margin:0; }
+#links-table th,#links-table td { vertical-align:middle; padding:12px; }
+#links-table th:last-child,#links-table td.actions { text-align:center; }
+#links-table td.actions { white-space:nowrap; }
+#links-table td.actions button { min-width:90px; margin:3px; }
+.contact-phone { display:grid; grid-template-columns:minmax(145px,1fr); gap:6px; align-items:center; justify-items:start; }
+.contact-phone input { width:100%; max-width:210px; margin:0; }
+.contact-phone button { min-width:140px; margin:0; }
+.contact-phone-empty { color:#c0c8d8; }
+#links-table td.mono { color:#c4cede; }
+.panel { background:#19202c; border-color:#46526a; }
+.tabs { margin-bottom:18px; }
+@media(max-width:800px) {
+ .admin-sections { grid-template-columns:repeat(3,minmax(0,1fr)); }
+ .admin-sections button { display:flex; flex-direction:column; align-items:flex-start; padding:9px; }
+ .admin-sections .nav-number { font-size:8px; }
+ .admin-sections strong { font-size:12px; }
+ .contact-create-fields { grid-template-columns:1fr; }
+ .contact-create-fields button { justify-self:start; }
+}

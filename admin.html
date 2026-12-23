@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Administración · Bahamas</title>
-<link rel="stylesheet" href="admin.css?v=panel-2">
+<link rel="stylesheet" href="admin.css?v=panel-3">
 </head>
 <body>
 
@@ -49,11 +49,6 @@
 
   <div id="main-panel" class="hidden">
 
-    <section class="admin-intro" aria-labelledby="admin-intro-title">
-      <div><span class="admin-kicker">CENTRO DE CONTROL · BAHAMAS</span><h2 id="admin-intro-title">Gestiona tu equipo<br><em>desde un solo lugar.</em></h2><p>Organiza jugadores y roles, prepara mensajes y configura la conexión del bot.</p></div>
-      <div class="intro-mark" aria-hidden="true">B<span>✦</span></div>
-    </section>
-
     <nav class="admin-sections" aria-label="Administración">
       <button data-section="roles" aria-pressed="true"><span class="nav-number">01 · EQUIPO</span><strong>Roles y jugadores</strong><small>Vínculos, directorio y sincronización</small></button>
       <button data-section="messages" aria-pressed="false"><span class="nav-number">02 · COMUNICACIÓN</span><strong>Mensajes</strong><small>Programación y anuncio semanal</small></button>
@@ -68,24 +63,22 @@
     </div>
 
     <div class="tab-content active" data-content="roles">
-      <div class="section-heading"><span class="section-eyebrow">EQUIPO / ROLES</span><h2>Mapa de roles</h2><p>Decide qué cargo del juego corresponde a cada rol de Discord.</p></div>
       <div class="panel">
         <h2>Elegir los roles de Discord</h2>
         <p style="color: #a0a7b5; font-size: 0.85rem; margin-bottom: 1rem;">Asigna cada cargo o UM a un rol de Discord. El bot solo gestionará los roles que configures aquí.</p>
         <button id="btn-load-discord-roles" class="secondary">Cargar roles de Discord</button>
         <div id="roles-form" class="hidden" style="margin-top: 1rem;">
-          <h3>Base y UM</h3>
-          <div id="um-selects"></div>
-          <h3>Cargos de gobierno</h3>
-          <p class="field-help">Los títulos actuales del juego aparecen aquí. Asigna a cada uno cualquier rol de Discord, incluido Congreso o Consejero.</p>
-          <div id="gov-selects"></div>
+          <section class="role-group role-group-units"><h3>Base y UM</h3>
+          <div id="um-selects"></div></section>
+          <section class="role-group role-group-government"><h3>Cargos de gobierno</h3>
+          
+          <div id="gov-selects"></div></section>
           <button id="btn-save-roles" style="margin-top: 1rem;">Guardar asignación de roles</button>
         </div>
       </div>
     </div>
 
     <div class="tab-content" data-content="links">
-      <div class="section-heading"><span class="section-eyebrow">EQUIPO / DIRECTORIO</span><h2>Jugadores vinculados</h2><p>Consulta los vínculos y completa los teléfonos desde el directorio.</p></div>
       <div class="panel">
         <h2>Jugadores, Discord y WhatsApp</h2>
         <p style="color: #a0a7b5; font-size: 0.85rem; margin-bottom: 1rem;">
@@ -112,7 +105,7 @@
           </div>
         </div>
 
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-top: 1.5rem; margin-bottom: 0.5rem;">
+        <div style="display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:center; margin-top: 1.5rem; margin-bottom: 0.5rem;">
           <h3 style="margin:0;">Directorio actual</h3>
           <div class="contact-actions"><button id="btn-sync-names" class="secondary small">Sincronizar nombres faltantes</button><button id="btn-export-contacts" class="secondary small">Exportar CSV</button></div>
         </div>
@@ -127,7 +120,6 @@
     </div>
 
     <div class="tab-content" data-content="apply">
-      <div class="section-heading"><span class="section-eyebrow">EQUIPO / SINCRONIZAR</span><h2>Actualizar Discord</h2><p>Aplica los roles configurados a los jugadores vinculados.</p></div>
       <div class="panel">
         <h2>Actualizar los roles de los jugadores en Discord</h2>
         <p style="color: #a0a7b5; font-size: 0.85rem; margin-bottom: 1rem;">
@@ -158,7 +150,6 @@
     </div>
 
     <div class="tab-content" data-content="settings">
-      <div class="section-heading"><span class="section-eyebrow">SISTEMA / CONFIGURACIÓN</span><h2>Conexión del bot</h2><p>Controla las credenciales y define los dos destinos de publicación.</p></div>
       <div class="panel">
         <h2>Conexión con Discord y War Era</h2>
         <div class="config-block"><h3>Discord</h3><p>Credenciales del bot y servidor al que pertenece.</p>
