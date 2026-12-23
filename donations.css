@@ -409,7 +409,7 @@
 .pending-capture-item span { color:#fdba74; white-space:nowrap; }
 @media(max-width:600px) { .donations-grid { gap:6px; } .donation-card { padding:8px; } .donation-card-head { display:block; } .donation-card-head .clan-badge { margin-top:3px; } .donations-toolbar { align-items:stretch; } }
 
-/* Aportes a la UM: secundarios; la meta y el estado siguen el país. */
+/* La segunda barra muestra el desglose adicional; la meta usa país + UM. */
 .donations-simple .mu-contribution { display:flex; align-items:center; gap:8px; margin-top:3px; color:#8ba9d9; }
 .donations-simple .mu-contribution-bar { display:block; width:100%; height:3px; background:#243044; border-radius:4px; overflow:hidden; }
 .donations-simple .mu-contribution-bar span { display:block; height:100%; background:#5b9df5; }
@@ -886,3 +886,27 @@ body.donations-simple {
 #top5TestText { white-space:pre-wrap; overflow-wrap:anywhere; color:#f3f1f4; background:#1d1c22; border:1px solid #46414d; border-radius:8px; padding:10px; font-size:.77rem; line-height:1.5; font-family:inherit; }
 #top5TestImage { display:block; max-width:100%; height:auto; margin-top:10px; border:1px solid #4b444e; border-radius:8px; }
 #top5TestImage[hidden] { display:none; }
+
+/* En la vista separada, UM es la lectura principal (azul) y país la secundaria (dorado). */
+.donations-simple .vista-tabla .complex-donations .progress-fill,
+.donations-simple .vista-tabla .complex-donations .progress-fill.health-fill { background:linear-gradient(90deg,#3976c7,#70b4ff); }
+.donations-simple .complex-donations .mu-contribution-bar { background:#403324; }
+.donations-simple .complex-donations .mu-contribution-bar span { background:linear-gradient(90deg,#c77a22,#f4b34e); }
+.donations-simple .complex-donations .mu-contribution small { color:#f0b86b; }
+.donations-simple .complex-donations .donation-card-amount span { color:#91c2fa; }
+.donations-simple .complex-donations .donation-card-track span { background:linear-gradient(90deg,#3976c7,#70b4ff); }
+.donations-simple .complex-donations .donation-card-mu-track { background:#403324; }
+.donations-simple .complex-donations .donation-card-mu-track span { background:linear-gradient(90deg,#c77a22,#f4b34e); }
+.donations-simple .complex-donations small:first-of-type { color:#f0b86b; }
+
+/* Pendientes y menos de 10: dos fichas por fila para acortar el PNG. */
+.capture-area .pending-capture { width:800px; }
+.capture-area .pending-capture-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+.capture-area .pending-capture-item { min-width:0; grid-template-columns:minmax(0,1fr) auto; gap:5px 8px; padding:8px 10px; font-size:14px; }
+.capture-area .pending-capture-person { display:grid; grid-template-columns:34px minmax(0,1fr); gap:1px 7px; min-width:0; }
+.capture-area .pending-capture-person .capture-avatar { grid-row:1 / 3; width:34px; height:34px; font-size:13px; }
+.capture-area .pending-capture-person strong { grid-column:2; grid-row:1; line-height:1.1; font-size:14px; overflow-wrap:anywhere; }
+.capture-area .pending-capture-person .capture-clan { grid-column:2; grid-row:2; justify-self:start; font-size:9px; }
+.capture-area .pending-capture-amount { font-size:15px; }
+.capture-area .pending-capture-item .capture-track { height:5px; }
+.capture-area .pending-capture-item small { font-size:11px; margin:0; }

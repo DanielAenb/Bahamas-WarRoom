@@ -359,7 +359,7 @@ function render() {
   }
   
   const rows = [...data.stats].sort(donationOrder);
-  $('donationColumnTitle').innerHTML = complexMode ? 'Donaciones <span>país + UM</span>' : 'Total donado <span> / 70</span>';
+  $('donationColumnTitle').innerHTML = complexMode ? 'Donaciones <span>UM + país</span>' : 'Total donado <span> / 70</span>';
 
   $('rows').replaceChildren();
   $('donationsGrid').replaceChildren();
@@ -408,31 +408,33 @@ function render() {
       if (text) stateCell.append(element('small', 'simple-remaining', text));
     }
 
-    const donationCell = progressCell(complexMode ? b : total, ready, complexMode ? 'País' : 'Total · meta 70', 'Donaciones');
+    const donationCell = progressCell(complexMode ? mu : total, ready, complexMode ? 'UM' : 'Total · meta 70', 'Donaciones');
+    if (complexMode) donationCell.classList.add('complex-donations');
     const muLine = element('div', 'mu-contribution');
     const muBar = element('span', 'mu-contribution-bar');
-    const muFill = element('span'); muFill.style.width = `${Math.min(100, Math.max(0, mu / 70 * 100))}%`;
+    const muFill = element('span'); muFill.style.width = `${Math.min(100, Math.max(0, b / 70 * 100))}%`;
     muBar.append(muFill);
-    muLine.append(muBar, element('small', '', `UM ${number(mu)} · Total ${number(total)} / 70`));
+    muLine.append(muBar, element('small', '', `País ${number(b)} · Total ${number(total)} / 70`));
     if (complexMode) donationCell.querySelector('.progress-wrapper').append(muLine);
     tr.append(nameCell, donationCell, stateCell);
     $('rows').append(tr);
     const card = element('article', 'donation-card ' + (complete ? 'is-complete' : 'is-pending') + (rankClass ? ' ' + rankClass : ''));
+    if (complexMode) card.classList.add('complex-donations');
     const cardHead = element('div', 'donation-card-head');
     const cardName = element('strong', '', player.name || 'Sin nombre');
     const cardIdentity = element('div', 'donation-card-identity');
     cardIdentity.append(playerAvatar(player), cardName);
     cardHead.append(cardIdentity, element('span', `clan-badge ${clan.toLowerCase()}`, clan));
     const cardAmount = element('div', 'donation-card-amount');
-    cardAmount.append(element('strong', '', number(complexMode ? b : total)), element('span', '', complexMode ? ` al país · Total ${number(total)} / 70` : ' / 70 en total'));
+    cardAmount.append(element('strong', '', number(complexMode ? mu : total)), element('span', '', complexMode ? ` a UM · Total ${number(total)} / 70` : ' / 70 en total'));
     const cardTrack = element('div', 'donation-card-track');
-    const cardFill = element('span'); cardFill.style.width = `${Math.min(100, Math.max(0, (complexMode ? b : total) / 70 * 100))}%`;
+    const cardFill = element('span'); cardFill.style.width = `${Math.min(100, Math.max(0, (complexMode ? mu : total) / 70 * 100))}%`;
     cardTrack.append(cardFill);
     const cardMuTrack = element('div', 'donation-card-mu-track');
-    const cardMuFill = element('span'); cardMuFill.style.width = `${Math.min(100, Math.max(0, mu / 70 * 100))}%`;
+    const cardMuFill = element('span'); cardMuFill.style.width = `${Math.min(100, Math.max(0, b / 70 * 100))}%`;
     cardMuTrack.append(cardMuFill);
     card.append(cardHead, cardAmount, cardTrack);
-    if (complexMode) card.append(cardMuTrack, element('small', '', `UM ${number(mu)} · Total ${number(total)} / 70`));
+    if (complexMode) card.append(cardMuTrack, element('small', '', `País ${number(b)} · Total ${number(total)} / 70`));
     card.append(element('small', '', complete ? 'Objetivo cumplido' : `Faltan ${number(Math.max(0, 70 - total))} para la meta`));
     if (i < 5) card.append(element('span', 'grid-rank-number', `#${i + 1}`));
     $('donationsGrid').append(card);
