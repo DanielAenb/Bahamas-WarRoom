@@ -631,8 +631,7 @@ async function captureMembers(players, title, subtitle, fileName) {
     person.append(playerAvatar(player, 'capture-avatar'), element('strong', '', player.name || 'Sin nombre'), element('span', 'capture-clan ' + getClanName(player.muId, data.config.units).toLowerCase(), getClanName(player.muId, data.config.units)));
     const total = country + mu;
     const amount = element('span', 'pending-capture-amount', number(total) + ' / 70');
-    const track = element('div', 'capture-track'); const fill = element('span'); fill.style.width = Math.min(100, Math.max(0, total / 70 * 100)) + '%'; track.append(fill);
-    item.append(person, amount, track, element('small', '', 'País ' + number(country) + ' · UM ' + number(mu)));
+    item.append(person, amount, element('small', '', 'País ' + number(country) + ' · UM ' + number(mu)));
     grid.append(item);
   }
   $('captureMenuTrigger').disabled = true;
