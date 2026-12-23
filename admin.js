@@ -919,6 +919,19 @@
     finally { btn.disabled = false; }
   };
 
+  $('btn-test-weekly-top5').onclick = async () => {
+    const button = $('btn-test-weekly-top5');
+    const status = $('weekly-top5-test-status');
+    if (!config.test_channel_id) { status.textContent = 'Configura el canal de pruebas en Conexión del bot.'; return; }
+    button.disabled = true;
+    status.textContent = 'Generando imagen y enviando al canal de pruebas…';
+    try {
+      const result = await api('/api/top5-test', 'POST');
+      status.textContent = result.message || 'Prueba enviada con imagen.';
+    } catch (error) { status.textContent = 'No se confirmó el envío: ' + error.message; }
+    finally { button.disabled = false; }
+  };
+
   init();
 })();
 (function () {
