@@ -163,9 +163,6 @@ function historySheet(week) {
   const overview = element('div', 'history-overview');
   overview.append(element('span', '', `${stats.length} miembros`), element('span', '', `${completed} cumplieron la meta`), element('strong', '', `${number(totalDonated)} en total`));
   sheet.append(overview);
-  const headings = element('div', 'history-row history-row-head');
-  ['Puesto', 'Jugador / unidad', 'Total', 'País', 'UM', 'Estado'].forEach(label => headings.append(element('span', '', label)));
-  sheet.append(headings);
   const list = element('div', 'history-rows');
   for (const [index, player] of stats.entries()) {
     const country = Number(player.countryDonated) || 0;
@@ -176,9 +173,12 @@ function historySheet(week) {
     const names = element('div', 'history-player-names');
     names.append(element('strong', '', player.name || 'Sin nombre'), element('small', '', clan));
     identity.append(playerAvatar(player, 'capture-avatar'), names);
+    const details = element('div', 'history-details');
+    details.append(element('span', 'history-country', 'País ' + number(country)),
+      element('span', 'history-mu', 'UM ' + number(mu)),
+      element('span', 'history-state', country + mu >= (week.goalCountry || 70) ? 'Cumplida' : 'Pendiente'));
     row.append(element('strong', 'history-rank', '#' + (index + 1)), identity,
-      element('strong', 'history-total', number(country + mu)), element('span', 'history-country', number(country)), element('span', 'history-mu', number(mu)),
-      element('span', 'history-state', country + mu >= (week.goalCountry || 70) ? 'Meta cumplida' : 'Pendiente'));
+      element('strong', 'history-total', number(country + mu)), details);
     list.append(row);
   }
   sheet.append(list);
