@@ -887,17 +887,21 @@ body.donations-simple {
 #top5TestImage { display:block; max-width:100%; height:auto; margin-top:10px; border:1px solid #4b444e; border-radius:8px; }
 #top5TestImage[hidden] { display:none; }
 
-/* En la vista separada, UM es la lectura principal (azul) y país la secundaria (dorado). */
-.donations-simple .vista-tabla .complex-donations .progress-fill,
-.donations-simple .vista-tabla .complex-donations .progress-fill.health-fill { background:linear-gradient(90deg,#3976c7,#70b4ff); }
-.donations-simple .complex-donations .mu-contribution-bar { background:#403324; }
-.donations-simple .complex-donations .mu-contribution-bar span { background:linear-gradient(90deg,#c77a22,#f4b34e); }
-.donations-simple .complex-donations .mu-contribution small { color:#f0b86b; }
-.donations-simple .complex-donations .donation-card-amount span { color:#91c2fa; }
-.donations-simple .complex-donations .donation-card-track span { background:linear-gradient(90deg,#3976c7,#70b4ff); }
-.donations-simple .complex-donations .donation-card-mu-track { background:#403324; }
-.donations-simple .complex-donations .donation-card-mu-track span { background:linear-gradient(90deg,#c77a22,#f4b34e); }
-.donations-simple .complex-donations small:first-of-type { color:#f0b86b; }
+/* La mayor donación ocupa la barra grande; cada origen conserva su color. */
+.donations-simple .vista-tabla .primary-mu .progress-fill,
+.donations-simple .vista-tabla .primary-mu .progress-fill.health-fill,
+.donations-simple .primary-mu .donation-card-track span { background:linear-gradient(90deg,#3976c7,#70b4ff); }
+.donations-simple .primary-mu .mu-contribution-bar,
+.donations-simple .primary-mu .donation-card-mu-track { background:#403324; }
+.donations-simple .primary-mu .mu-contribution-bar span,
+.donations-simple .primary-mu .donation-card-mu-track span { background:linear-gradient(90deg,#c77a22,#f4b34e); }
+.donations-simple .primary-mu .mu-contribution small,
+.donations-simple .primary-mu small:first-of-type { color:#f0b86b; }
+.donations-simple .primary-mu .donation-card-amount span { color:#91c2fa; }
+.donations-simple .primary-country .mu-contribution-bar span,
+.donations-simple .primary-country .donation-card-mu-track span { background:linear-gradient(90deg,#3976c7,#70b4ff); }
+.donations-simple .primary-country .mu-contribution small,
+.donations-simple .primary-country small:first-of-type { color:#91c2fa; }
 
 /* Pendientes y menos de 10: dos fichas por fila para acortar el PNG. */
 .capture-area .pending-capture { width:800px; }
