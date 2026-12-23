@@ -936,4 +936,13 @@ body.donations-simple {
 .capture-area .history-export .history-player .capture-avatar { flex:0 0 36px; width:36px; height:36px; min-width:36px; max-width:36px; min-height:36px; max-height:36px; }
 @media(max-width:700px) {
   .history-content .history-sheet .history-rows { grid-template-columns:1fr; }
+  .history-content .history-sheet .history-row { grid-template-columns:30px minmax(0,1fr) auto; grid-template-rows:auto auto; gap:5px 8px; min-height:0; padding:9px; }
+  .history-content .history-sheet .history-rank { grid-column:1; grid-row:1; align-self:center; }
+  .history-content .history-sheet .history-player { grid-column:2; grid-row:1; }
+  .history-content .history-sheet .history-total { grid-column:3; grid-row:1; font-size:17px; }
+  .history-content .history-sheet .history-details { grid-column:1 / -1; grid-row:2; display:grid; grid-template-columns:auto auto minmax(0,1fr); gap:8px; padding:6px 0 0 38px; border-top:1px solid #303036; }
+  .history-content .history-sheet .history-details > span { grid-column:auto; grid-row:auto; font-size:11px; white-space:nowrap; }
+  .history-content .history-sheet .history-details .history-state { margin-left:0; text-align:right; }
+  .history-content .history-sheet .history-country::before,
+  .history-content .history-sheet .history-mu::before { content:none; }
 }

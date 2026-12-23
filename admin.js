@@ -94,7 +94,7 @@
     $('cfg-test-channel').value = config.test_channel_id || '';
     $('weekly-top5-enabled').checked = !!config.weekly_top5_enabled;
     $('weekly-top5-channel').textContent = config.default_channel_id ? 'Canal de destino: ' + config.default_channel_id : 'Configura primero el canal por defecto en Configuración.';
-    selectChannel(config.default_channel_id || '');
+    populateConfiguredChannels();
   }
 
   $('btn-login').onclick = async () => {
@@ -141,10 +141,21 @@
 
   function selectChannel(value) {
     const select = $('msg-channel');
-    if (value && !Array.from(select.options).some(option => option.value === value)) {
-      select.add(new Option('Canal guardado (' + value + ')', value));
+    select.value = [config.default_channel_id, config.test_channel_id].includes(value) ? value : '';
+  }
+  function populateConfiguredChannels(available = []) {
+    const selected = $('msg-channel').value || config.default_channel_id || '';
+    const configured = [
+      { id: config.default_channel_id, label: 'Oficial' },
+      { id: config.test_channel_id, label: 'Pruebas' }
+    ].filter((channel, index, all) => channel.id && all.findIndex(item => item.id === channel.id) === index);
+    $('msg-channel').replaceChildren(new Option('Elige un canal configurado', ''));
+    for (const channel of configured) {
+      const found = available.find(item => item.id === channel.id);
+      $('msg-channel').add(new Option(channel.label + ' · ' + (found ? '#' + found.name : channel.id), channel.id));
     }
-    select.value = value || '';
+    selectChannel(selected);
+    return configured.length;
   }
   let loadingChannels = false;
   async function loadChannels() {
@@ -155,11 +166,8 @@
     $('channel-feedback').textContent = 'Cargando canales…';
     try {
       const result = await api('/api/discord/channels');
-      const selected = $('msg-channel').value || config.default_channel_id || '';
-      $('msg-channel').replaceChildren(new Option('Elige un canal', ''));
-      result.channels.forEach(channel => $('msg-channel').add(new Option('#' + channel.name, channel.id)));
-      selectChannel(selected);
-      $('channel-feedback').textContent = result.channels.length ? 'El bot necesita permiso para enviar mensajes en el canal elegido.' : 'No hay canales de texto disponibles.';
+      const count = populateConfiguredChannels(result.channels);
+      $('channel-feedback').textContent = count ? 'Solo se muestran los canales configurados. Comprueba que el bot tenga permiso para publicar.' : 'Configura los canales oficial y de pruebas en Conexión del bot.';
     } catch (error) { $('channel-feedback').textContent = 'No se pudieron cargar los canales. ' + error.message; }
     finally { loadingChannels = false; button.disabled = false; }
   }
@@ -848,6 +856,7 @@
       const editId = $('msg-edit-id').value;
 
       if (!channel_id) throw new Error('Falta el ID del canal');
+      if (![config.default_channel_id, config.test_channel_id].includes(channel_id)) throw new Error('Selecciona un canal configurado.');
       if (!dateStr) throw new Error('Falta la fecha y hora');
 
       const scheduled_at = new Date(dateStr).getTime();
