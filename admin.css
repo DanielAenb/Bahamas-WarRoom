@@ -360,3 +360,16 @@ input[type=checkbox] { width:18px; height:18px; margin:0 8px 0 0; vertical-align
 .weekly-feedback[data-kind=error] { color:#ffb8bd; }
 @media(max-width:480px) { .weekly-test-row { flex-wrap:wrap; } .weekly-test-row button { width:100%; } .weekly-top5-heading h2 { font-size:18px; } }
 @media(prefers-reduced-motion:reduce) { .weekly-toggle input::before { transition:none; } }
+
+.weekly-test-mentions { display:flex; align-items:flex-start; gap:8px; margin:14px 0 0; padding:12px; background:#111925; border-radius:8px; color:#e2e8f0; font-size:13px; }
+.weekly-test-mentions input { flex-shrink:0; margin-top:2px; }
+.weekly-test-mentions small { display:block; margin-top:4px; color:#b8c5d8; font-size:12px; }
+.mention-picker { margin-top:12px; border:1px solid #53627b; border-radius:9px; background:#111925; }
+.mention-picker summary { cursor:pointer; padding:12px; color:#e2d2ff; font-weight:650; }
+.mention-picker .mention-tools { display:grid; gap:8px; padding:0 12px 12px; }
+.mention-picker input[type=search] { width:100%; min-width:0; box-sizing:border-box; padding:10px 12px; color:#fff; background:#202d40; border:1px solid #7588a8; border-radius:7px; }
+.mention-picker select { width:100%; min-width:0; background:#101722; color:#e6edf7; }
+.mention-picker option { padding:7px 10px; }
+.mention-picker optgroup { color:#ccb3ff; }
+.mention-picker #mention-count { color:#b8c5d8; font-size:12px; }
+.mention-picker button { justify-self:start; margin:0; }

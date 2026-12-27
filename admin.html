@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Administración · Bahamas</title>
-<link rel="stylesheet" href="admin.css?v=weekly-switch-1">
+<link rel="stylesheet" href="admin.css?v=mentions-2">
 </head>
 <body>
 
@@ -139,7 +139,7 @@
           <input type="hidden" id="msg-edit-id">
           <div class="field-group"><label for="msg-channel">¿Dónde se publica?</label><select id="msg-channel"><option value="">Elige un canal configurado</option></select><div class="channel-tools"><button id="btn-refresh-channels" class="secondary small" type="button">Verificar canales</button><span id="channel-feedback" role="status"></span></div></div>
           <div class="field-group"><label for="msg-date">¿Cuándo se envía?</label><input type="datetime-local" id="msg-date"><span id="message-timezone"></span></div>
-          <div class="field-group"><label for="msg-content">¿Qué quieres comunicar?</label><textarea id="msg-content" rows="7" maxlength="2000" placeholder="Escribe el aviso para el equipo…"></textarea><div class="mention-tools"><select id="mention-select" aria-label="Añadir una mención"><option value="">Selecciona una mención</option></select><button type="button" id="btn-insert-mention" class="secondary small">Añadir mención</button></div></div>
+          <div class="field-group"><label for="msg-content">¿Qué quieres comunicar?</label><textarea id="msg-content" rows="7" maxlength="2000" placeholder="Escribe el aviso para el equipo…"></textarea><details class="mention-picker"><summary>Añadir una mención</summary><div class="mention-tools"><label for="mention-search">Buscar rol o jugador</label><input id="mention-search" type="search" placeholder="Nombre o ID…" autocomplete="off"><select id="mention-select" size="6" aria-label="Resultados de roles y jugadores"><option value="">Cargando…</option></select><span id="mention-count" role="status" aria-live="polite"></span><button type="button" id="btn-insert-mention" class="secondary small" disabled>Añadir mención</button></div></details></div>
           <details class="attachments"><summary>Adjuntar imágenes</summary><div id="img-container"><div class="img-row"><input type="text" class="msg-img" aria-label="Dirección de imagen" placeholder="https://…"></div></div><div class="attachment-actions"><button type="button" id="btn-add-img" class="secondary small">Añadir enlace</button><input type="file" id="img-file-input" accept="image/*" hidden><button type="button" id="btn-upload-img" class="secondary small">Subir imagen</button></div></details>
           <div class="composer-actions"><button id="btn-schedule-msg">Programar mensaje</button><button id="btn-cancel-edit" class="secondary hidden">Cancelar edición</button></div>
         </div>
@@ -154,7 +154,8 @@
         </label>
         <p id="weekly-top5-channel" class="weekly-channel"></p>
         <p id="weekly-top5-save-status" class="weekly-feedback" role="status" aria-live="polite"></p>
-        <div class="weekly-test-row"><div><strong>Prueba privada</strong><small>Con imagen y sin menciones</small></div><button id="btn-test-weekly-top5" class="secondary">Enviar prueba</button></div>
+        <div class="weekly-test-row"><div><strong>Prueba privada</strong><small>Con imagen · canal de pruebas</small></div><button id="btn-test-weekly-top5" class="secondary">Enviar prueba</button></div>
+        <label class="weekly-test-mentions"><input id="weekly-top5-test-mentions" type="checkbox"><span>Mencionar al rol administrativo y a tu usuario<small>Solo en esta prueba. Desmarcado: sin menciones.</small></span></label>
         <p id="weekly-top5-test-status" class="weekly-feedback" role="status" aria-live="polite"></p>
       </section>
     </div>
@@ -198,6 +199,6 @@
     </div>
   </div>
 </div>
-<div id="appSwitcherOverlay" class="app-switcher-overlay" hidden></div><div id="appSwitcherMenu" class="app-switcher-menu" role="dialog" aria-modal="true" aria-label="Herramientas Bahamas" hidden><button id="closeSwitcherBtn" class="app-switcher-close" aria-label="Cerrar menú">✕</button><h2>Bahamas</h2><div class="app-switcher-actions"><button class="app-switcher-btn" data-target="warroom"><span class="tool-icon" aria-hidden="true">⚔</span><span>War Room</span></button><button class="app-switcher-btn" data-target="classroom"><span class="tool-icon" aria-hidden="true">✦</span><span>ClassRoom</span></button><button class="app-switcher-btn" data-target="donations"><span class="tool-icon" aria-hidden="true">◈</span><span>Donation Tracker</span></button></div><p id="navigation-help" hidden>Abre Administración desde el menú de tu página para habilitar estos accesos.</p></div><script src="admin.js?v=weekly-switch-1"></script>
+<div id="appSwitcherOverlay" class="app-switcher-overlay" hidden></div><div id="appSwitcherMenu" class="app-switcher-menu" role="dialog" aria-modal="true" aria-label="Herramientas Bahamas" hidden><button id="closeSwitcherBtn" class="app-switcher-close" aria-label="Cerrar menú">✕</button><h2>Bahamas</h2><div class="app-switcher-actions"><button class="app-switcher-btn" data-target="warroom"><span class="tool-icon" aria-hidden="true">⚔</span><span>War Room</span></button><button class="app-switcher-btn" data-target="classroom"><span class="tool-icon" aria-hidden="true">✦</span><span>ClassRoom</span></button><button class="app-switcher-btn" data-target="donations"><span class="tool-icon" aria-hidden="true">◈</span><span>Donation Tracker</span></button></div><p id="navigation-help" hidden>Abre Administración desde el menú de tu página para habilitar estos accesos.</p></div><script src="admin.js?v=mentions-2"></script>
 </body>
 </html>

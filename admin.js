@@ -660,29 +660,31 @@
     }
   };
 
-  async function loadMentionTools() {
+  let mentionItems = [];
+  const normalizeMention = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  function filterMentions() {
+    const query = normalizeMention($('mention-search').value.trim());
+    const matches = mentionItems.filter(item => normalizeMention(item.name + ' ' + item.id).includes(query));
     const select = $('mention-select');
+    select.innerHTML = ['role', 'user'].map(type => {
+      const items = matches.filter(item => item.type === type);
+      return items.length ? '<optgroup label="' + (type === 'role' ? 'Roles' : 'Jugadores') + '">' + items.map(item => '<option value="' + esc(item.id) + '" data-type="' + type + '">' + esc(item.name) + '</option>').join('') + '</optgroup>' : '';
+    }).join('');
+    select.selectedIndex = -1;
+    $('btn-insert-mention').disabled = true;
+    $('mention-count').textContent = matches.length ? matches.length + ' resultados' : 'Sin coincidencias';
+  }
+  $('mention-search').oninput = filterMentions;
+  $('mention-select').onchange = () => { $('btn-insert-mention').disabled = !$('mention-select').value; };
+  async function loadMentionTools() {
     try {
       const rolesData = await api('/api/discord/roles');
-      let html = '<option value="">Selecciona un rol o usuario...</option>';
-      html += '<optgroup label="Roles">';
-      rolesData.roles.forEach(r => {
-        html += '<option value="' + esc(r.id) + '" data-type="role">' + esc(r.name) + '</option>';
+      mentionItems = rolesData.roles.map(r => ({id:r.id, name:r.name, type:'role'}));
+      (links || []).filter(l => /^\d{17,20}$/.test(l.discord_id)).forEach(l => {
+        mentionItems.push({id:l.discord_id, name:l.warera_username && l.warera_username !== '?' ? l.warera_username : 'ID ' + l.discord_id, type:'user'});
       });
-      html += '</optgroup>';
-      html += '<optgroup label="Usuarios Vinculados">';
-      if (links && links.length > 0) {
-        links.forEach(l => {
-          const name = l.warera_username && l.warera_username !== '?' && l.warera_username !== ''
-            ? l.warera_username : 'ID ' + l.discord_id;
-          html += '<option value="' + esc(l.discord_id) + '" data-type="user">' + esc(name) + '</option>';
-        });
-      } else {
-        html += '<option value="" disabled>No hay usuarios vinculados aún</option>';
-      }
-      html += '</optgroup>';
-      select.innerHTML = html;
-    } catch { select.innerHTML = '<option value="">Error al cargar</option>'; }
+      filterMentions();
+    } catch { $('mention-count').textContent = 'No se pudieron cargar las menciones.'; }
   }
 
   $('btn-insert-mention').onclick = () => {
@@ -943,7 +945,7 @@
       const liveConfig = await api('/api/config');
       if (liveConfig.top5_renderer !== 'donations-page-v1') throw Error('El Worker publicado todavía usa el generador antiguo. Publica Worker-Unificado.js del último paquete antes de enviar la prueba.');
       if (!liveConfig.top5_browser_ready) throw Error('El Worker ya está actualizado, pero falta configurar su binding BROWSER.');
-      const result = await api('/api/top5-test', 'POST');
+      const result = await api('/api/top5-test', 'POST', { testMentions: $('weekly-top5-test-mentions').checked });
       status.textContent = result.message || 'Prueba enviada con imagen.';
     } catch (error) { status.textContent = 'No se confirmó el envío: ' + error.message; }
     finally { button.disabled = false; }
