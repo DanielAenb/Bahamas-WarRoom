@@ -502,6 +502,32 @@ async function run(start, { automatic = false } = {}) {
   } finally { setBusy(false); }
 }
 
+function top5Markup(top5, units, at = new Date().toISOString(), closed = false) {
+  return `
+    <div class="capture-card">
+      <div class="capture-header">
+        <h2>BAHAMAS <span>TOP DONADORES</span></h2>
+        <p>${closed ? "Semana cerrada" : "Top 5 actual"} · país + unidad militar</p>
+      </div>
+      <div class="capture-list">
+        ${top5.map((p, i) => {
+          const medal = i === 0 ? '⭐⭐⭐' : i === 1 ? '⭐⭐' : i === 2 ? '⭐' : '';
+          const b = Number(p.countryDonated) || 0;
+          const clan = getClanName(p.muId, units);
+          return `
+            <div class="capture-item capture-top-${i + 1}">
+              <div class="capture-rank">#${i + 1}</div>
+              <div class="capture-person">${captureAvatarMarkup(p)}<div class="capture-name">${escapeHtml(p.name || 'Sin nombre')} ${medal}<span class="capture-clan ${clan.toLowerCase()}">${clan}</span></div></div>
+              <div class="capture-stats"><strong>${number(p.totalDonated)} / 70 en total</strong><small>País ${number(b)} · UM ${number(Number(p.muDonated) || 0)}</small><div class="capture-track"><span style="width:${Math.min(100, Math.max(0, p.totalDonated / 70 * 100))}%"></span></div></div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+      <div class="capture-footer">Generado el ${new Date(at).toLocaleDateString()}</div>
+    </div>
+  `;
+}
+
 // --- Captura Top 5 (Global) ---
 $('captureTop5').onclick = async () => {
   closeCaptureMenu();
@@ -525,29 +551,7 @@ $('captureTop5').onclick = async () => {
 
   const captureArea = $('captureArea');
   
-  captureArea.innerHTML = `
-    <div class="capture-card">
-      <div class="capture-header">
-        <h2>BAHAMAS <span>TOP DONADORES</span></h2>
-        <p>Top 5 semanal · país + unidad militar</p>
-      </div>
-      <div class="capture-list">
-        ${top5.map((p, i) => {
-          const medal = i === 0 ? '⭐⭐⭐' : i === 1 ? '⭐⭐' : i === 2 ? '⭐' : '';
-          const b = Number(p.countryDonated) || 0;
-          const clan = getClanName(p.muId, data.config.units);
-          return `
-            <div class="capture-item capture-top-${i + 1}">
-              <div class="capture-rank">#${i + 1}</div>
-              <div class="capture-person">${captureAvatarMarkup(p)}<div class="capture-name">${escapeHtml(p.name || 'Sin nombre')} ${medal}<span class="capture-clan ${clan.toLowerCase()}">${clan}</span></div></div>
-              <div class="capture-stats"><strong>${number(p.totalDonated)} / 70 en total</strong><small>País ${number(b)} · UM ${number(Number(p.muDonated) || 0)}</small><div class="capture-track"><span style="width:${Math.min(100, Math.max(0, p.totalDonated / 70 * 100))}%"></span></div></div>
-            </div>
-          `;
-        }).join('')}
-      </div>
-      <div class="capture-footer">Generado el ${new Date().toLocaleDateString()}</div>
-    </div>
-  `;
+  captureArea.innerHTML = top5Markup(top5, data.config.units);
 
   try {
     await waitForCaptureImages(captureArea.querySelector('.capture-card'));
@@ -570,6 +574,18 @@ $('captureTop5').onclick = async () => {
 };
 
 async function bootstrap() {
+  if (new URLSearchParams(location.search).get('capture') === 'top5') {
+    const week = JSON.parse(decodeURIComponent(location.hash.slice(1)));
+    if (!Array.isArray(week.stats) || !week.stats.length) throw Error('No hay datos para la captura.');
+    const top = week.stats.map(p => ({...p, totalDonated: donatedTotal(p)})).sort(donationOrder).slice(0,5);
+    document.body.classList.add('top5-render-mode');
+    const area = $('captureArea');
+    area.innerHTML = top5Markup(top, week.units || {}, week.closedAt, !!week.closeReason);
+    await document.fonts.ready;
+    await waitForCaptureImages(area.querySelector('.capture-card'));
+    area.querySelector('.capture-card').id = 'top5-render-ready';
+    return;
+  }
   await load();
   await refreshIfStale();
   // El inicio de cada período requiere la acción manual desde Administración.

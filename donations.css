@@ -946,3 +946,7 @@ body.donations-simple {
   .history-content .history-sheet .history-country::before,
   .history-content .history-sheet .history-mu::before { content:none; }
 }
+
+body.top5-render-mode { margin:0; padding:0; width:720px; background:#131316; }
+body.top5-render-mode > :not(#captureArea) { display:none !important; }
+body.top5-render-mode #captureArea { display:block; position:static; left:auto; top:auto; z-index:auto; width:720px; }
