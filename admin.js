@@ -926,6 +926,9 @@
     button.disabled = true;
     status.textContent = 'Generando imagen y enviando al canal de pruebas…';
     try {
+      const liveConfig = await api('/api/config');
+      if (liveConfig.top5_renderer !== 'donations-page-v1') throw Error('El Worker publicado todavía usa el generador antiguo. Publica Worker-Unificado.js del último paquete antes de enviar la prueba.');
+      if (!liveConfig.top5_browser_ready) throw Error('El Worker ya está actualizado, pero falta configurar su binding BROWSER.');
       const result = await api('/api/top5-test', 'POST');
       status.textContent = result.message || 'Prueba enviada con imagen.';
     } catch (error) { status.textContent = 'No se confirmó el envío: ' + error.message; }
