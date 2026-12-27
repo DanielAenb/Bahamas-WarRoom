@@ -92,8 +92,8 @@
     $('cfg-akatsuki-id').value = config.akatsuki_id || '';
     $('cfg-default-channel').value = config.default_channel_id || '';
     $('cfg-test-channel').value = config.test_channel_id || '';
-    $('weekly-top5-enabled').checked = !!config.weekly_top5_enabled;
-    $('weekly-top5-channel').textContent = config.default_channel_id ? 'Canal de destino: ' + config.default_channel_id : 'Configura primero el canal por defecto en Configuración.';
+    renderWeeklyState();
+    $('weekly-top5-channel').textContent = config.default_channel_id ? 'Canal oficial: ' + config.default_channel_id : 'Configura el canal oficial en Conexión del bot.';
     populateConfiguredChannels();
   }
 
@@ -902,21 +902,35 @@
     finally { btn.disabled = false; }
   };
 
-  $('btn-save-weekly-top5').onclick = async () => {
-    const btn = $('btn-save-weekly-top5');
-    const enabled = $('weekly-top5-enabled').checked;
+  function renderWeeklyState() {
+    const enabled = !!config.weekly_top5_enabled;
+    $('weekly-top5-enabled').checked = enabled;
+    $('weekly-top5-state').textContent = enabled ? 'Activado' : 'Desactivado';
+    $('weekly-top5-state').dataset.enabled = String(enabled);
+  }
+  $('weekly-top5-enabled').onchange = async () => {
+    const toggle = $('weekly-top5-enabled');
+    const feedback = $('weekly-top5-save-status');
+    const enabled = toggle.checked;
     if (enabled && (!config.default_channel_id || !config.has_bot_token)) {
-      notice('Configura el canal por defecto y el token del bot antes de activar el anuncio.', 'error');
+      renderWeeklyState();
+      feedback.dataset.kind = 'error';
+      feedback.textContent = 'Configura el canal oficial y el token en Conexión del bot.';
       return;
     }
-    btn.disabled = true;
+    toggle.disabled = true;
+    feedback.dataset.kind = 'info';
+    feedback.textContent = 'Guardando…';
     try {
       await api('/api/config', 'PUT', { weekly_top5_enabled: enabled });
-      config = await api('/api/config');
-      fillSettings();
-      notice(enabled ? 'Felicitación semanal activada' : 'Felicitación semanal desactivada');
-    } catch (e) { notice(e.message, 'error'); }
-    finally { btn.disabled = false; }
+      config.weekly_top5_enabled = enabled;
+      renderWeeklyState();
+      feedback.textContent = enabled ? 'Guardado. Se enviará al cerrar la semana.' : 'Guardado. Envío automático desactivado.';
+    } catch (e) {
+      renderWeeklyState();
+      feedback.dataset.kind = 'error';
+      feedback.textContent = 'No se confirmó el cambio: ' + e.message;
+    } finally { toggle.disabled = false; }
   };
 
   $('btn-test-weekly-top5').onclick = async () => {

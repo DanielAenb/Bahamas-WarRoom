@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Administración · Bahamas</title>
-<link rel="stylesheet" href="admin.css?v=panel-3">
+<link rel="stylesheet" href="admin.css?v=weekly-switch-1">
 </head>
 <body>
 
@@ -146,7 +146,17 @@
         <aside class="message-preview" aria-label="Vista previa del mensaje"><span class="preview-label">VISTA PREVIA DEL TEXTO</span><div class="preview-author"><span class="preview-avatar" aria-hidden="true">B</span><strong>Bahamas</strong><span class="preview-bot">BOT</span></div><p id="message-preview-text">Escribe el aviso para revisarlo aquí.</p><p id="message-preview-date">Selecciona la fecha y hora de envío.</p><p class="preview-help">El envío se procesa automáticamente después de guardar. Puedes cerrar esta página.</p></aside>
       </div>
       <div class="panel message-history"><h2>Programados y enviados</h2><p class="section-description">Revisa el estado de los avisos. Los pendientes se pueden editar o cancelar.</p><div class="table-responsive"><table id="messages-table"><thead><tr><th>Fecha</th><th>Mensaje</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="messages-tbody"></tbody></table></div></div>
-      <div class="panel"><h2>Top 5 de donaciones</h2><label style="display:flex;align-items:center;gap:10px;"><input id="weekly-top5-enabled" type="checkbox"> Enviar automáticamente cada domingo a las 20:00 (Caracas)</label><p id="weekly-top5-channel"></p><div class="contact-actions"><button id="btn-save-weekly-top5" class="secondary">Guardar activación</button><button id="btn-test-weekly-top5">Enviar prueba con imagen</button></div><p id="weekly-top5-test-status" role="status" aria-live="polite"></p></div>
+      <section class="panel weekly-top5-panel" aria-labelledby="weekly-top5-title">
+        <div class="weekly-top5-heading"><h2 id="weekly-top5-title">Top 5 de donaciones</h2><span id="weekly-top5-state" class="weekly-state">Desactivado</span></div>
+        <label class="weekly-toggle" for="weekly-top5-enabled">
+          <input id="weekly-top5-enabled" type="checkbox" role="switch" aria-describedby="weekly-top5-save-status">
+          <span><strong>Anuncio automático</strong><small>Domingos · 20:00 · Caracas</small></span>
+        </label>
+        <p id="weekly-top5-channel" class="weekly-channel"></p>
+        <p id="weekly-top5-save-status" class="weekly-feedback" role="status" aria-live="polite"></p>
+        <div class="weekly-test-row"><div><strong>Prueba privada</strong><small>Con imagen y sin menciones</small></div><button id="btn-test-weekly-top5" class="secondary">Enviar prueba</button></div>
+        <p id="weekly-top5-test-status" class="weekly-feedback" role="status" aria-live="polite"></p>
+      </section>
     </div>
 
     <div class="tab-content" data-content="settings">
@@ -188,6 +198,6 @@
     </div>
   </div>
 </div>
-<div id="appSwitcherOverlay" class="app-switcher-overlay" hidden></div><div id="appSwitcherMenu" class="app-switcher-menu" role="dialog" aria-modal="true" aria-label="Herramientas Bahamas" hidden><button id="closeSwitcherBtn" class="app-switcher-close" aria-label="Cerrar menú">✕</button><h2>Bahamas</h2><div class="app-switcher-actions"><button class="app-switcher-btn" data-target="warroom"><span class="tool-icon" aria-hidden="true">⚔</span><span>War Room</span></button><button class="app-switcher-btn" data-target="classroom"><span class="tool-icon" aria-hidden="true">✦</span><span>ClassRoom</span></button><button class="app-switcher-btn" data-target="donations"><span class="tool-icon" aria-hidden="true">◈</span><span>Donation Tracker</span></button></div><p id="navigation-help" hidden>Abre Administración desde el menú de tu página para habilitar estos accesos.</p></div><script src="admin.js?v=renderer-check-1"></script>
+<div id="appSwitcherOverlay" class="app-switcher-overlay" hidden></div><div id="appSwitcherMenu" class="app-switcher-menu" role="dialog" aria-modal="true" aria-label="Herramientas Bahamas" hidden><button id="closeSwitcherBtn" class="app-switcher-close" aria-label="Cerrar menú">✕</button><h2>Bahamas</h2><div class="app-switcher-actions"><button class="app-switcher-btn" data-target="warroom"><span class="tool-icon" aria-hidden="true">⚔</span><span>War Room</span></button><button class="app-switcher-btn" data-target="classroom"><span class="tool-icon" aria-hidden="true">✦</span><span>ClassRoom</span></button><button class="app-switcher-btn" data-target="donations"><span class="tool-icon" aria-hidden="true">◈</span><span>Donation Tracker</span></button></div><p id="navigation-help" hidden>Abre Administración desde el menú de tu página para habilitar estos accesos.</p></div><script src="admin.js?v=weekly-switch-1"></script>
 </body>
 </html>

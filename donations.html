@@ -8,7 +8,7 @@
   <link rel="icon" href="data:,">
   <title>Bahamas Donation Tracker</title>
   <link rel="stylesheet" href="styles.css?v=manual-8">
-  <link rel="stylesheet" href="donations.css?v=shared-top5-1">
+  <link rel="stylesheet" href="donations.css?v=compact-admin-2">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <link rel="stylesheet" href="suite.css?v=4">
 </head>
@@ -26,7 +26,6 @@
     <div class="sidebar-content">
       <section class="sidebar-section mu-balance" aria-labelledby="muBalanceTitle">
         <h3 id="muBalanceTitle">Donaciones a las UM</h3>
-        <p>Balance de la semana según la unidad de cada jugador.</p>
         <div class="mu-balance-grid">
           <div class="mu-balance-card"><span>Uchiha</span><strong id="uchihaMuTotal">—</strong><small id="uchihaMuDonors">Sin datos</small></div>
           <div class="mu-balance-card"><span>Akatsuki</span><strong id="akatsukiMuTotal">—</strong><small id="akatsukiMuDonors">Sin datos</small></div>
@@ -36,28 +35,28 @@
         <label class="mode-switch"><input id="complexMode" type="checkbox"><span>Mostrar país y UM por separado</span></label>
       </section>
       <details id="adminSettings" class="sidebar-section">
-        <summary>Inicio manual de semana</summary>
+        <summary>Administración</summary>
         <div class="sidebar-section-body">
-          <label for="token">Token administrativo</label>
-          <input id="token" class="modal-input" type="password" placeholder="Introduce tu token"
-                 autocomplete="current-password" aria-describedby="token-help">
-          <button id="start" class="btn btn-danger" type="button">Iniciar semana</button>
-          <p id="token-help">Corte automático cada domingo a las 8:00 p. m., hora de Caracas. Este botón permite iniciar una medición extraordinaria antes del próximo corte.</p>
-          <div class="top5-test-panel">
-            <h3>Probar anuncio del Top 5</h3>
-            <p>Usa la medición actual. La prueba se envía únicamente al canal privado configurado en Administración y no marca el anuncio oficial como enviado.</p>
-            <div class="top5-test-actions"><button id="previewTop5" class="btn btn-primary" type="button">Vista previa</button><button id="sendTestTop5" class="btn btn-primary" type="button" disabled>Enviar al canal de pruebas</button></div>
-            <p id="top5TestStatus" role="status" aria-live="polite"></p>
-            <pre id="top5TestText" hidden></pre><img id="top5TestImage" alt="Imagen de prueba del Top 5" hidden>
-          </div>
+          <form id="tokenForm" class="token-form">
+            <label for="token">Token administrativo</label>
+            <input id="token" class="modal-input" type="password" placeholder="Introduce tu token" autocomplete="current-password">
+            <div class="token-actions">
+              <button id="saveToken" class="btn btn-primary" type="submit">Guardar token</button>
+              <button id="clearToken" class="btn" type="button">Quitar</button>
+            </div>
+            <p id="tokenStatus" role="status" aria-live="polite"></p>
+          </form>
+          <details class="manual-week-actions">
+            <summary>Reinicio manual</summary>
+            <div class="sidebar-section-body"><button id="start" class="btn btn-danger" type="button">Iniciar semana</button></div>
+          </details>
         </div>
       </details>
       <section class="sidebar-section history-settings" aria-labelledby="historySettingsTitle">
         <h3 id="historySettingsTitle">Historial semanal</h3>
-        <p>Consulta las semanas cerradas y guarda la lista completa como imagen.</p>
         <button id="openHistory" class="btn btn-primary" type="button">Ver historial</button>
       </section>
-      <div id="dates" class="settings-dates" aria-label="Fechas de medición"></div>
+      <details class="sidebar-section"><summary>Fechas de la semana</summary><div id="dates" class="settings-dates" aria-label="Fechas de medición"></div></details>
     </div>
   </aside>
 
@@ -123,7 +122,7 @@
 
   <div id="captureArea" class="capture-area"></div>
 
-  <script src="donations.js?v=shared-top5-1"></script>
+  <script src="donations.js?v=compact-admin-2"></script>
 <div id="appSwitcherOverlay" class="app-switcher-overlay" hidden></div>
 <div id="appSwitcherMenu" class="app-switcher-menu" role="dialog" aria-modal="true" aria-label="Herramientas Bahamas" hidden><button id="closeSwitcherBtn" class="app-switcher-close" aria-label="Cerrar menú">✖</button><div class="app-switcher-title">Bahamas</div><div class="app-switcher-actions"><button class="app-switcher-btn" data-target="warroom"><span class="tool-icon" aria-hidden="true">⚔</span><span>War Room</span></button><button class="app-switcher-btn" data-target="classroom"><span class="tool-icon" aria-hidden="true">✦</span><span>ClassRoom</span></button><button class="app-switcher-btn" data-target="admin"><span class="tool-icon" aria-hidden="true">⚙</span><span>Administración</span></button></div></div>
 <script src="suite-menu.js?v=2"></script>

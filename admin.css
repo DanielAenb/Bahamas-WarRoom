@@ -336,3 +336,27 @@ input[type=checkbox] { width:18px; height:18px; margin:0 8px 0 0; vertical-align
  .contact-create-fields { grid-template-columns:1fr; }
  .contact-create-fields button { justify-self:start; }
 }
+
+/* Anuncio semanal: activación y pruebas diferenciadas. */
+.weekly-top5-panel { max-width:820px; }
+.weekly-top5-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px; }
+.weekly-top5-heading h2 { margin:0; }
+.weekly-state { padding:5px 10px; border-radius:20px; background:#303b4c; color:#e2e8f0; font-size:12px; font-weight:700; white-space:nowrap; }
+.weekly-state[data-enabled=true] { background:#174534; color:#b7f5d3; }
+.weekly-top5-panel .weekly-toggle { display:flex; align-items:center; gap:14px; padding:16px; border:1px solid #7e70a5; border-radius:10px; background:#29233a; margin:0; cursor:pointer; }
+.weekly-top5-panel .weekly-toggle input { appearance:none; flex:0 0 44px; width:44px; height:26px; border:1px solid #99a3b8; border-radius:20px; background:#414c60; margin:0; padding:3px; cursor:pointer; }
+.weekly-toggle input::before { content:''; display:block; width:18px; height:18px; border-radius:50%; background:white; transition:transform .15s; }
+.weekly-top5-panel .weekly-toggle input:checked { background:#7953c3; border-color:#c6a8ff; }
+.weekly-toggle input:checked::before { transform:translateX(18px); }
+.weekly-toggle input:focus-visible { outline:3px solid #e0caff; outline-offset:3px; }
+.weekly-toggle input:disabled { opacity:.55; cursor:wait; }
+.weekly-toggle strong,.weekly-test-row strong { display:block; color:#f7f5ff; font-size:14px; }
+.weekly-toggle small,.weekly-test-row small { display:block; color:#c6ccdb; font-size:12px; margin-top:4px; }
+.weekly-channel { font-size:12px; color:#c6ccdb; overflow-wrap:anywhere; margin:10px 0; }
+.weekly-test-row { display:flex; align-items:center; justify-content:space-between; gap:16px; padding-top:16px; margin-top:16px; border-top:1px solid #4c586e; }
+.weekly-test-row button { margin:0; flex-shrink:0; }
+.weekly-feedback { font-size:12px; color:#b9ebcf; margin:10px 0 0; overflow-wrap:anywhere; }
+.weekly-feedback:empty { display:none; }
+.weekly-feedback[data-kind=error] { color:#ffb8bd; }
+@media(max-width:480px) { .weekly-test-row { flex-wrap:wrap; } .weekly-test-row button { width:100%; } .weekly-top5-heading h2 { font-size:18px; } }
+@media(prefers-reduced-motion:reduce) { .weekly-toggle input::before { transition:none; } }

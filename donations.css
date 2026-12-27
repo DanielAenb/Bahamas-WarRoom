@@ -950,3 +950,11 @@ body.donations-simple {
 body.top5-render-mode { margin:0; padding:0; width:720px; background:#131316; }
 body.top5-render-mode > :not(#captureArea) { display:none !important; }
 body.top5-render-mode #captureArea { display:block; position:static; left:auto; top:auto; z-index:auto; width:720px; }
+
+.token-form { display:grid; gap:10px; margin:0; min-width:0; }
+.token-form .modal-input { width:100%; min-width:0; box-sizing:border-box; }
+.token-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.donations-simple .token-actions .btn { width:100%; min-height:40px; margin:0; padding:8px; }
+.donations-simple #tokenStatus { margin:0; }
+#tokenStatus:empty { display:none; }
+.manual-week-actions { border-top:1px solid #3a3539; padding-top:12px; margin-top:2px; }

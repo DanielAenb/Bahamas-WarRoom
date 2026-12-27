@@ -75,9 +75,31 @@ document.addEventListener('click', closeCaptureMenu);
 document.addEventListener('keydown', event => { if (event.key === 'Escape') closeCaptureMenu(); });
 
 // --- Token ---
-function getToken() { return $('token').value.trim(); }
-function persistToken() { try { sessionStorage.setItem(TOKEN_KEY, getToken()); } catch {} }
-function restoreToken() { try { const t = sessionStorage.getItem(TOKEN_KEY); if (t) $('token').value = t; } catch {} }
+let savedToken = '';
+function getToken() { return savedToken; }
+function restoreToken() {
+  try { savedToken = sessionStorage.getItem(TOKEN_KEY) || ''; } catch {}
+  $('token').value = savedToken;
+  $('tokenStatus').textContent = savedToken ? 'Token guardado en esta sesión.' : '';
+}
+$('tokenForm').onsubmit = event => {
+  event.preventDefault();
+  const token = $('token').value.trim();
+  if (!token) { $('tokenStatus').textContent = 'Introduce un token.'; return; }
+  savedToken = token;
+  try {
+    sessionStorage.setItem(TOKEN_KEY, token);
+    $('tokenStatus').textContent = 'Token guardado en esta sesión.';
+  } catch { $('tokenStatus').textContent = 'Token disponible hasta cerrar o recargar esta página.'; }
+  controls();
+};
+$('clearToken').onclick = () => {
+  savedToken = '';
+  $('token').value = '';
+  try { sessionStorage.removeItem(TOKEN_KEY); } catch {}
+  $('tokenStatus').textContent = 'Token eliminado.';
+  controls();
+};
 function openSettings() { toggleSidebar(true); $('adminSettings').open = true; $('token').focus(); }
 function setBusy(isBusy) {
   busy = isBusy;
@@ -97,46 +119,6 @@ async function request(path, body) {
   if (!response.ok || !result.success) throw Error(result.error || 'No se completó la operación');
   return result;
 }
-
-let top5PreviewUrl = null;
-async function top5AdminRequest(path, method = 'GET', image = false) {
-  if (!getToken()) throw Error('Introduce el token administrativo de Donaciones.');
-  const response = await fetch(API + path, { method, headers: { 'X-Admin-Token': getToken() }, cache: 'no-store', signal: AbortSignal.timeout(30000) });
-  if (image && response.ok) return response.blob();
-  const result = await response.json();
-  if (!response.ok || !result.success) throw Error(result.error || 'No se completó la operación.');
-  return result;
-}
-$('previewTop5').onclick = async () => {
-  const button = $('previewTop5');
-  button.disabled = true;
-  $('sendTestTop5').disabled = true;
-  $('top5TestStatus').textContent = 'Generando vista previa…';
-  try {
-    persistToken();
-    const preview = await top5AdminRequest('/api/top5-preview');
-    const image = await top5AdminRequest('/api/top5-preview.png', 'GET', true);
-    if (top5PreviewUrl) URL.revokeObjectURL(top5PreviewUrl);
-    top5PreviewUrl = URL.createObjectURL(image);
-    $('top5TestText').textContent = preview.content;
-    $('top5TestText').hidden = false;
-    $('top5TestImage').src = top5PreviewUrl;
-    $('top5TestImage').hidden = false;
-    $('sendTestTop5').disabled = !preview.ready;
-    $('top5TestStatus').textContent = preview.ready ? 'Destino de prueba: ' + preview.testChannelId + '. Vista previa basada en la medición actual.' : 'Vista previa lista. Configura un canal de pruebas distinto del oficial y el token del bot en Administración para enviarla.';
-  } catch (error) { $('top5TestStatus').textContent = error.message; }
-  finally { button.disabled = false; }
-};
-$('sendTestTop5').onclick = async () => {
-  const button = $('sendTestTop5');
-  button.disabled = true;
-  $('top5TestStatus').textContent = 'Enviando al canal de pruebas…';
-  try {
-    const result = await top5AdminRequest('/api/top5-test', 'POST');
-    $('top5TestStatus').textContent = result.message;
-  } catch (error) { $('top5TestStatus').textContent = error.message; }
-  finally { button.disabled = false; }
-};
 
 // --- Historial de semanas cerradas ---
 let selectedHistory = null;
@@ -474,7 +456,7 @@ async function run(start, { automatic = false } = {}) {
   if (busy) return;
   if (!data) { status('Recarga la página para consultar el estado antes de continuar.', 'error'); return; }
   if (!start && !data.period) { status('La primera semana debe iniciarse desde Administración.', 'error'); return; }
-  if (start && !getToken()) { status('Introduce tu token administrativo.', 'error'); openSettings(); return; }
+  if (start && !getToken()) { status('Guarda tu token administrativo primero.', 'error'); openSettings(); return; }
   if (start && !automatic && !confirm('El progreso semanal de país y UM comenzará desde cero a partir de la lectura actual. ¿Iniciar una nueva semana?')) return;
 
   const requestId = start ? crypto.randomUUID() : null;
@@ -484,7 +466,6 @@ async function run(start, { automatic = false } = {}) {
     status(start
       ? 'Consultando miembros y donaciones de país y UM…'
       : 'Actualizando donaciones de país y UM…');
-    if (start) persistToken();
     const result = await request(
       start ? '/start-week' : '/refresh',
       start ? { confirm: 'INICIAR', requestId, expectedPeriodId } : { expectedPeriodId });
