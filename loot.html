@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark">
+<title>Bahamas · Radar de botín</title><link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="loot-page.css?v=radar-1">
+</head><body class="loot-page">
+<header class="loot-nav">
+  <a class="loot-brand" href="index.html" aria-label="Volver a Bahamas WarRoom">BAHAMAS <span>WARROOM</span></a>
+  <nav aria-label="Herramientas Bahamas"><a href="index.html">WarRoom</a><a href="classroom.html">ClassRoom</a><a href="donations.html">Donaciones</a><a href="loot.html" aria-current="page">Radar de botín</a></nav>
+</header>
+<main>
+ <div id="loot-radar"></div>
+ <div class="loot-meta" id="loot-progress" role="status" aria-live="polite">Preparando escaneo…</div>
+ <details class="loot-settings">
+ <summary>Precios de referencia y funcionamiento</summary>
+ <p>El daño procede de los puestos que ya tienen un <strong>lootItem</strong> en la API de WarEra. Es el daño total estimado para superar al jugador que ocupa ese puesto, no una garantía de recibir el premio. Las posiciones pueden cambiar hasta que termine la ronda o batalla.</p>
+ <p>La API de precios públicos no ofrece precios de equipo en el endpoint general; tampoco devolvió ofertas de pecho morado. Si quieres calcular oro por millón, introduce tu valor de referencia manual. Se guarda solo en este navegador. No se inventan precios.</p>
+ <form id="price-form" class="loot-price-form"><label>Tipo de referencia<select id="price-code"><option value="rarity:common">Todas las piezas comunes</option><option value="rarity:green">Todas las piezas verdes</option><option value="rarity:blue">Todas las piezas azules</option><option value="rarity:purple" selected>Todas las piezas moradas</option><option value="rarity:gold">Todas las piezas doradas</option><option value="rarity:mythic">Todas las piezas míticas</option><optgroup label="Piezas específicas" id="price-items"></optgroup></select></label><label>Valor de referencia (moneda del juego)<input type="number" min="0" step="any" id="price-value" placeholder="Ej. 54"></label><button type="submit">Guardar valor</button><button type="button" id="price-clear">Borrar valor</button></form>
+ <small id="price-status" role="status"></small>
+ <p>El final con «≈» es una estimación si el ritmo de puntos del líder se mantiene; cuando no puede calcularse se indica «Sin hora». El escaneo se limita para no saturar el API y avisa cuando la cobertura es parcial. El presupuesto se compara individualmente en cada objetivo.</p>
+ <p>Usa el botón Actualizar para escanear. La herramienta reutiliza datos durante dos minutos y la clave de API opcional ya configurada en WarRoom, solo para peticiones a WarEra. No requiere credenciales externas.</p>
+ </details>
+</main>
+<script src="warera-api.js?v=reset-1"></script><script src="bahamas-loot.js?v=radar-1"></script><script src="warera-loot-api.js?v=radar-1"></script><script src="loot-page.js?v=radar-1"></script>
+</body></html>

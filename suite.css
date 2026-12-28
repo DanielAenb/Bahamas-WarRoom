@@ -31,3 +31,5 @@ body.donations-simple { --accent-color:#f59e0b; } .donations-simple .header .btn
 #weekProgress::-webkit-progress-bar { background:#282830; }
 #weekProgress::-webkit-progress-value { background:#f59e0b; border-radius:8px; }
 #weekProgress::-moz-progress-bar { background:#f59e0b; }
+
+.app-switcher-btn[data-target="loot"] { --tool-color:#57e0d5; }

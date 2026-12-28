@@ -36,7 +36,18 @@
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
     }
   });
-  const destinations = { warroom: 'index.html', classroom: 'classroom.html', donations: 'donations.html', admin: 'admin.html' };
+  const destinations = { warroom: 'index.html', classroom: 'classroom.html', donations: 'donations.html', admin: 'admin.html', loot: 'loot.html' };
+  if (!location.pathname.endsWith('/loot.html') && !menu.querySelector('[data-target="loot"]')) {
+    const actions = menu.querySelector('.app-switcher-actions');
+    if (actions) {
+      const entry = document.createElement('button');
+      entry.type = 'button';
+      entry.className = 'app-switcher-btn';
+      entry.dataset.target = 'loot';
+      entry.innerHTML = '<span class="tool-icon" aria-hidden="true">◎</span><span>Radar de botín</span>';
+      actions.insertBefore(entry, actions.querySelector('[data-target="admin"]') || null);
+    }
+  }
   menu.querySelectorAll('[data-target]').forEach(button => {
     button.addEventListener('click', () => { location.href = destinations[button.dataset.target]; });
   });
