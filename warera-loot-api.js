@@ -4,12 +4,29 @@
 (function (root) {
   'use strict';
   const BASE = 'https://api2.warera.io/trpc';
-  const CACHE = 'bahamas_loot_snapshot_v2';
+  const CACHE = 'bahamas_loot_snapshot_v3';
   const PRICE_KEY = 'bahamas_loot_price_refs_v1';
   const TTL = 120000, MAX_BATTLES = 40, MAX_PAGES = 5, MAX_PROCS = 100, BATCH_SIZE = 6, LIMIT = 100;
   const RARITY = {common:'common',uncommon:'green',rare:'blue',epic:'purple',legendary:'gold',mythic:'mythic'};
   const WEAPON_LABELS = {knife:'Cuchillo',gun:'Pistola',rifle:'Rifle',sniper:'Francotirador',tank:'Tanque',jet:'Avión'};
   const ITEM_LABELS = {helmet:'Casco',chest:'Pecho',boots:'Botas',gloves:'Guantes',pants:'Pantalón'};
+  const STAT_LABELS={attack:'Ataque',criticalChance:'Prob. crítica',criticalDamages:'Daño crítico',armor:'Armadura',precision:'Precisión',dodge:'Esquiva'};
+  const itemSprite = (code,def) => {
+    const name=def?.iconImg || code+'.webp';
+    return /^(helmet|chest|gloves|pants|boots|knife|gun|rifle|sniper|tank|jet)\.webp$/.test(name)?'https://media.warera.io/images/itemsv2/'+name+'?v=4':null;
+  };
+  function countryInfo(battle,countries){
+    const c=countries?.[battle.defender?.country];
+    if(!c||typeof c.name!=='string'||!(/^[a-z]{2}$/.test(c.code)))return null;
+    return {name:c.name,code:c.code,flag:'https://media.warera.io/images/flags/'+c.code+'.svg?v=20'};
+  }
+  function rolls(item,def){
+    const expected=Object.entries(def?.dynamicStats||{}).filter(([key,v])=>STAT_LABELS[key]&&Array.isArray(v)&&v.length===2&&num(v[0])&&num(v[1])&&v[1]>=v[0]);
+    return expected.map(([key,range])=>{
+      const value=item?.skills?.[key], [min,max]=range;
+      return {key,label:STAT_LABELS[key],value:num(value)?value:null,min,max,roll:num(value)&&value>=min&&value<=max?(max===min?100:(value-min)/(max-min)*100):null};
+    });
+  }
   const num = x => typeof x==='number' && Number.isFinite(x) && x>=0;
   const obj = x => x && typeof x==='object' && !Array.isArray(x);
   const id = x => typeof x==='string' && /^[a-f0-9]{24}$/i.test(x);
@@ -59,11 +76,12 @@
   }
   function refsFor(rows,refs=getRefs()){
     return rows.map(r=>{
-      const p=num(refs[r.code])?refs[r.code]:num(refs['rarity:'+r.rarity])?refs['rarity:'+r.rarity]:null;
-      return {...r,price:p,efficiency:p!==null&&r.damageRequired>0?p*1e6/r.damageRequired:null};
+      const source=num(r.marketPrice)?'market':num(refs[r.code])?'manual-item':num(refs['rarity:'+r.rarity])?'manual-rarity':null;
+      const p=source==='market'?r.marketPrice:source==='manual-item'?refs[r.code]:source==='manual-rarity'?refs['rarity:'+r.rarity]:null;
+      return {...r,price:p,priceSource:source,efficiency:p!==null&&r.damageRequired>0?p*1e6/r.damageRequired:null};
     });
   }
-  function convert(entry,battle,scope,region,config,now){
+  function convert(entry,battle,scope,region,config,now,countries={},prices={}){
     if(!obj(entry)||!obj(entry.lootItem)||!Number.isInteger(entry.rank)||entry.rank<1||!num(entry.value))return null;
     const meta=itemType(entry.lootItem.code,config);if(!meta)return null;
     const round=obj(battle.currentRound)?battle.currentRound:null;
@@ -78,8 +96,9 @@
     }
     const regionName=region?.name||'Región desconocida';
     const city=typeof region?.mainCity==='string'?region.mainCity:'';
+    const def=config.items[meta.code], statRolls=rolls(entry.lootItem,def);
     const detail=[city&&city!==regionName?city:'',scope==='round'?'Ronda '+(round.number??''):'Batalla','Puesto #'+entry.rank].filter(Boolean).join(' · ');
-    return {id:battle._id+':'+scope+':'+lastScope+':'+entry.rank,region:regionName,detail,battleKey:battle._id,piece:meta.piece,rarity:meta.rarity,itemName:meta.itemName,code:meta.code,scope,rank:entry.rank,damageRequired:Math.floor(entry.value)+1,estimated:true,endsAt:estimatedEnd,estimatedEnd:estimatedEnd!==null,price:null,efficiency:null,url:'https://app.warera.io/battle/'+encodeURIComponent(battle._id)};
+    return {id:battle._id+':'+scope+':'+lastScope+':'+entry.rank,region:regionName,detail,battleKey:battle._id,piece:meta.piece,rarity:meta.rarity,itemName:meta.itemName,code:meta.code,sprite:itemSprite(meta.code,def),country:countryInfo(battle,countries),statRolls,marketPrice:num(prices?.[meta.code])?prices[meta.code]:null,scope,rank:entry.rank,damageRequired:Math.floor(entry.value)+1,estimated:true,endsAt:estimatedEnd,estimatedEnd:estimatedEnd!==null,price:null,efficiency:null,url:'https://app.warera.io/battle/'+encodeURIComponent(battle._id)};
   }
   function makeProvider({onProgress=()=>{},fetchBatch=request,now=Date.now}={}){
     let memory=null;let staticCache=null;let promise=null;let lastAttempt=0;
@@ -109,11 +128,15 @@
       }
       onProgress('Cargando regiones y configuración…');
       if(!staticCache||t-staticCache.at>=3600000){
-        const [cfg,reg]=await fetchGroup([{proc:'gameConfig.getGameConfig'},{proc:'region.getRegionsObject'}]);
+        const [cfg,reg,ct]=await fetchGroup([{proc:'gameConfig.getGameConfig'},{proc:'region.getRegionsObject'},{proc:'country.getAllCountries'}]);
         if(!cfg?.ok||!obj(cfg.value?.items)||!reg?.ok||!obj(reg.value))throw new ApiError('No se pudo leer configuración/regiones',cfg?.error?.status||reg?.error?.status||0);
-        staticCache={at:t,config:cfg.value,regions:reg.value};
+        const countries=ct?.ok&&Array.isArray(ct.value)?Object.fromEntries(ct.value.filter(c=>id(c?._id)).map(c=>[c._id,c])):{};
+        staticCache={at:t,config:cfg.value,regions:reg.value,countries};
       }
-      const {config,regions}=staticCache;
+      const {config,regions,countries}=staticCache;
+      const [market]=await fetchGroup([{proc:'itemTrading.getPrices'}]);
+      const prices=market?.ok&&obj(market.value)?market.value:{};
+      if(stop)throw new ApiError('Límite de API leyendo precios.',429);
       const battles=[];let cursor=null,listingPages=0;
       do{
         const input={isActive:true,limit:50,...(cursor?{cursor}:{})};
@@ -134,7 +157,7 @@
         for(let i=0;i<group.length;i++){
           const j=group[i],r=results[i];if(!r?.ok||!Array.isArray(r.value?.items)){partial=true;continue;}
           validResponses++;const items=r.value.items;
-          for(const entry of items){const target=convert(entry,j.battle,j.scope,regions[j.battle.defender?.region],config,t);if(target)targets.push(target);}
+          for(const entry of items){const target=convert(entry,j.battle,j.scope,regions[j.battle.defender?.region],config,t,countries,prices);if(target)targets.push(target);}
           // Pool rewards are attached to ranked players; continue where the last
           // row still has a reward. An empty reward tail has no cheaper known slots.
           const next=r.value.nextCursor;
@@ -155,5 +178,5 @@
     }
     return {async scan({signal}={}){if(promise)return promise;promise=run(signal);try{return await promise;}finally{promise=null;}},valueSnapshot(){const s=memory||getStorage(CACHE,null);return s&&Array.isArray(s.targets)?{...s,targets:refsFor(s.targets)}:null;}};
   }
-  root.BahamasLootData=Object.freeze({makeProvider,convert,itemType,estimateRound,getRefs,setRef,refsFor,ITEM_LABELS,WEAPON_LABELS,CACHE});
+  root.BahamasLootData=Object.freeze({makeProvider,convert,itemType,estimateRound,getRefs,setRef,refsFor,rolls,countryInfo,itemSprite,ITEM_LABELS,WEAPON_LABELS,CACHE});
 })(typeof window!=='undefined'?window:globalThis);

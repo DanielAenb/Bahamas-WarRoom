@@ -12,6 +12,7 @@
   function populate(){const x=BahamasLootData.getRefs()[select.value];value.value=typeof x==='number'?x:'';}
   function updatePrices(){const snapshot=provider.valueSnapshot();if(snapshot)radar.setData(snapshot);window.dispatchEvent(new Event('bahamas-prices-updated'));}
   select.addEventListener('change',populate);populate();
+  $('loot-radar').addEventListener('bahamas-price-request',e=>{const code=e.detail?.code;if(!Array.from(select.options).some(o=>o.value===code))return;select.value=code;populate();const settings=document.querySelector('.loot-settings');settings.open=true;settings.scrollIntoView({block:'center',behavior:'smooth'});value.focus({preventScroll:true});});
   $('price-form').addEventListener('submit',e=>{e.preventDefault();const v=value.value.trim();if(v===''||!Number.isFinite(Number(v))||Number(v)<0){$('price-status').textContent='Introduce un número válido.';return;}BahamasLootData.setRef(select.value,Number(v));$('price-status').textContent='Referencia guardada en este navegador.';updatePrices();});
   $('price-clear').addEventListener('click',()=>{BahamasLootData.setRef(select.value,null);populate();$('price-status').textContent='Referencia retirada.';updatePrices();});
   const cached=provider.valueSnapshot();if(cached)radar.setData(cached);
